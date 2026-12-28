@@ -23,4 +23,7 @@
     <string name="dark_mode">Mode gelap</string>
     <string name="dark_mode_on">Mode gelap aktif</string>
     <string name="dark_mode_off">Mode gelap nonaktif</string>
+    <string name="block_trackers">Blokir pelacak</string>
+    <string name="block_trackers_on">Pelacak diblokir</string>
+    <string name="block_trackers_off">Pelacak diizinkan</string>
 </resources>

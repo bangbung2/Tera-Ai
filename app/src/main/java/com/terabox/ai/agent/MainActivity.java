@@ -79,12 +79,14 @@ public class MainActivity extends Activity {
     private static final String PREF_MENU_X = "menu_x";
     private static final String PREF_MENU_Y = "menu_y";
     private static final String PREF_DARK_MODE = "dark_mode";
+    private static final String PREF_BLOCK_TRACKERS = "block_trackers";
     private static final float MENU_IDLE_ALPHA = 0.85f;
     private static final int MENU_MARGIN_DP = 12;
     private static final int MENU_DESKTOP = 1;
     private static final int MENU_RELOAD = 2;
     private static final int MENU_DARK = 3;
     private static final int MENU_RESULT = 4;
+    private static final int MENU_TRACKERS = 5;
     private static final int REQ_FILE = 1001;
     private static final int REQ_WEB_PERMISSIONS = 1002;
     private static final int REQ_STORAGE = 1003;
@@ -109,6 +111,7 @@ public class MainActivity extends Activity {
     private boolean pageLoading = false;
     private boolean desktopMode = false;
     private boolean darkMode = false;
+    private boolean blockTrackers = true;
     private float menuXFrac = 1f;
     private float menuYFrac = 0f;
     private String darkModeCss;
@@ -222,6 +225,7 @@ public class MainActivity extends Activity {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         desktopMode = prefs.getBoolean(PREF_DESKTOP_MODE, false);
         darkMode = prefs.getBoolean(PREF_DARK_MODE, false);
+        blockTrackers = prefs.getBoolean(PREF_BLOCK_TRACKERS, true);
         menuXFrac = clamp01(prefs.getFloat(PREF_MENU_X, 1f));
         menuYFrac = clamp01(prefs.getFloat(PREF_MENU_Y, 0f));
     }
@@ -446,7 +450,10 @@ public class MainActivity extends Activity {
         MenuItem darkItem = menu.add(Menu.NONE, MENU_DARK, 2, R.string.dark_mode);
         darkItem.setCheckable(true);
         darkItem.setChecked(darkMode);
-        menu.add(Menu.NONE, MENU_RELOAD, 3, R.string.reload);
+        MenuItem trackerItem = menu.add(Menu.NONE, MENU_TRACKERS, 3, R.string.block_trackers);
+        trackerItem.setCheckable(true);
+        trackerItem.setChecked(blockTrackers);
+        menu.add(Menu.NONE, MENU_RELOAD, 4, R.string.reload);
         popup.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == MENU_RESULT) {
                 if (webView != null) {
@@ -467,6 +474,10 @@ public class MainActivity extends Activity {
                 setDarkMode(!darkMode);
                 return true;
             }
+            if (item.getItemId() == MENU_TRACKERS) {
+                setBlockTrackers(!blockTrackers);
+                return true;
+            }
             if (item.getItemId() == MENU_RELOAD) {
                 reloadCurrentPage();
                 return true;
@@ -474,6 +485,18 @@ public class MainActivity extends Activity {
             return false;
         });
         popup.show();
+    }
+
+    private void setBlockTrackers(boolean enabled) {
+        if (blockTrackers == enabled) {
+            return;
+        }
+        blockTrackers = enabled;
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                .edit()
+                .putBoolean(PREF_BLOCK_TRACKERS, blockTrackers)
+                .apply();
+        toast(blockTrackers ? R.string.block_trackers_on : R.string.block_trackers_off);
     }
 
     private void setDarkMode(boolean enabled) {
@@ -763,27 +786,34 @@ public class MainActivity extends Activity {
                 handleDownload(url, userAgent, contentDisposition, mimetype));
     }
 
-    private static boolean isLinkedInTracker(Uri uri) {
+    private static boolean isTrackerRequest(Uri uri) {
         if (uri == null) return false;
         String host = uri.getHost();
         if (host == null) return false;
         host = host.toLowerCase(Locale.US);
         if ("snap.licdn.com".equals(host)
                 || "px.ads.linkedin.com".equals(host)
-                || "px.licdn.com".equals(host)) {
+                || "px.licdn.com".equals(host)
+                || "ct.pinterest.com".equals(host)
+                || "bat.bing.com".equals(host)
+                || "analytics.tiktok.com".equals(host)) {
             return true;
         }
         String path = uri.getPath();
         path = path == null ? "" : path;
-        return ("www.linkedin.com".equals(host) || "linkedin.com".equals(host))
-                && (path.startsWith("/px/") || path.startsWith("/li.lms-analytics/"));
+        if ("www.linkedin.com".equals(host) || "linkedin.com".equals(host)) {
+            return path.startsWith("/px/") || path.startsWith("/li.lms-analytics/");
+        }
+        // Facebook pixel only; leave the rest of facebook.com alone so login
+        // and share flows keep working.
+        return "www.facebook.com".equals(host) && path.startsWith("/tr");
     }
 
     private final class TeraWebViewClient extends WebViewClient {
 
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-            if (request != null && isLinkedInTracker(request.getUrl())) {
+            if (blockTrackers && request != null && isTrackerRequest(request.getUrl())) {
                 // Drop LinkedIn Insight Tag telemetry (the click tracking seen in
                 // the network sniff) without touching the page's own requests.
                 Map<String, String> headers = new HashMap<>();
