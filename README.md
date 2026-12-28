@@ -7,7 +7,7 @@ APK Android untuk membuka halaman web **Tera AI**:
 
 - **Latest release:** <https://github.com/bangbung2/Tera-Ai/releases/latest>
 - **APK v1.4.4:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.4.4/TeraAI-1.4.4.apk>
-- **SHA-256:** `e3a894acc305fa649ff254fe6887c862d949415a4fa36ed5e1dbd8bfe8c5ff1a`
+- **SHA-256:** `e738109301945068b14e2d370c913a917ef9ab34b6b2c5ed7fcb5bcb47bbda13`
 - **APK v1.4.1:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.4.1/TeraAI-1.4.1.apk>
 - **SHA-256:** `808b0b3f948d09fe8e73d67773a7e4903ebb0cafcf680dd4a42a56925ff113fd`
 - **APK v1.4.0:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.4.0/TeraAI-1.4.0.apk>

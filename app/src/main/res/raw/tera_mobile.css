@@ -750,13 +750,17 @@ html.tera-mobile[dir] .tera-result-fab[hidden] {
 }
 
 html.tera-mobile[dir] #tera-result-reopen {
-  top: 12px !important;
-  left: 12px !important;
+  top: 64px !important;
+  right: 12px !important;
+  left: auto !important;
+  max-width: calc(100vw - 24px) !important;
 }
 
 html.tera-mobile[dir] #tera-result-close {
-  left: 12px !important;
-  bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+  right: 12px !important;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  left: auto !important;
+  max-width: calc(100vw - 24px) !important;
 }
 
 html.tera-mobile[dir].tera-dark .tera-result-fab {

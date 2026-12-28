@@ -92,10 +92,20 @@
   root.classList.add('tera-phone');
   syncChat();
 
+  // The script can run again on the same page (for example after switching
+  // dark mode), so drop the old buttons and keep the panel state instead of
+  // stacking duplicate buttons.
+  var wasResultOpen = root.classList.contains('tera-result-open');
+  var staleButtons = document.querySelectorAll('#tera-result-reopen, #tera-result-close');
+  for (var s = 0; s < staleButtons.length; s++) {
+    if (staleButtons[s].parentNode) staleButtons[s].parentNode.removeChild(staleButtons[s]);
+  }
+
   var reopenButton = null;
   var closeButton = null;
-  var lastResultPanel = null;
-  var resultOpenByUser = false;
+  var lastResultPanel = getResultPanel();
+  var resultOpenByUser = wasResultOpen && !!lastResultPanel;
+  if (!lastResultPanel) root.classList.remove('tera-result-open');
 
   function getResultPanel() {
     return document.querySelector('.agent-history .agent-result:not(.hidden-mode)');
