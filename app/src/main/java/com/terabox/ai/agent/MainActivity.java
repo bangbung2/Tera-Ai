@@ -24,7 +24,9 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
@@ -66,6 +68,10 @@ public class MainActivity extends Activity {
             + "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
     private static final String PREFS_NAME = "tera_ai_prefs";
     private static final String PREF_DESKTOP_MODE = "desktop_mode";
+    private static final String PREF_MENU_X = "menu_x";
+    private static final String PREF_MENU_Y = "menu_y";
+    private static final float MENU_IDLE_ALPHA = 0.85f;
+    private static final int MENU_MARGIN_DP = 12;
     private static final int MENU_DESKTOP = 1;
     private static final int MENU_RELOAD = 2;
     private static final int REQ_FILE = 1001;
@@ -76,6 +82,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ProgressBar progressBar;
     private View errorView;
+    private FrameLayout rootView;
     private TextView menuButton;
     private ValueCallback<Uri[]> filePathCallback;
     private PermissionRequest pendingPermissionRequest;
@@ -87,6 +94,8 @@ public class MainActivity extends Activity {
     private boolean hasError = false;
     private boolean pageLoading = false;
     private boolean desktopMode = false;
+    private float menuXFrac = 1f;
+    private float menuYFrac = 0f;
 
     private static final class PendingDownload {
         final String url;
@@ -105,7 +114,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        loadDesktopMode();
+        loadPreferences();
         configureSystemBars();
         buildUi();
         configureWebView();
@@ -134,7 +143,8 @@ public class MainActivity extends Activity {
     }
 
     private void buildUi() {
-        FrameLayout root = new FrameLayout(this);
+        rootView = new FrameLayout(this);
+        FrameLayout root = rootView;
         root.setBackgroundColor(Color.WHITE);
 
         webView = new WebView(this);
@@ -164,12 +174,24 @@ public class MainActivity extends Activity {
         menuParams.setMargins(0, dp(12), dp(12), 0);
         root.addView(menuButton, menuParams);
 
+        root.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (right - left > 0 && bottom - top > 0) {
+                applyMenuPosition();
+            }
+        });
+
         setContentView(root);
     }
 
-    private void loadDesktopMode() {
+    private void loadPreferences() {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         desktopMode = prefs.getBoolean(PREF_DESKTOP_MODE, false);
+        menuXFrac = clamp01(prefs.getFloat(PREF_MENU_X, 1f));
+        menuYFrac = clamp01(prefs.getFloat(PREF_MENU_Y, 0f));
+    }
+
+    private static float clamp01(float value) {
+        return Math.max(0f, Math.min(1f, value));
     }
 
     private TextView buildMenuButton() {
@@ -183,6 +205,8 @@ public class MainActivity extends Activity {
         button.setFocusable(true);
         button.setElevation(dp(6));
         button.setOnClickListener(this::showDesktopMenu);
+        button.setAlpha(MENU_IDLE_ALPHA);
+        setupMenuDrag(button);
         styleMenuButton(button);
         return button;
     }
@@ -202,11 +226,146 @@ public class MainActivity extends Activity {
             button.setTextColor(getColor(R.color.brand_blue));
         }
         button.setBackground(background);
-        String label = getString(R.string.menu);
+        String label = getString(R.string.menu) + ", " + getString(R.string.menu_drag_hint);
         if (desktopMode) {
             label += " - " + getString(R.string.desktop_mode_on);
         }
         button.setContentDescription(label);
+    }
+
+    private void setupMenuDrag(final TextView button) {
+        final int touchSlop = ViewConfiguration.get(this).getScaledTouchSlop();
+        button.setOnTouchListener(new View.OnTouchListener() {
+            private float downRawX;
+            private float downRawY;
+            private float startTx;
+            private float startTy;
+            private boolean moved;
+
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                switch (event.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        downRawX = event.getRawX();
+                        downRawY = event.getRawY();
+                        startTx = v.getTranslationX();
+                        startTy = v.getTranslationY();
+                        moved = false;
+                        v.setAlpha(1f);
+                        return true;
+                    case MotionEvent.ACTION_MOVE:
+                        float dx = event.getRawX() - downRawX;
+                        float dy = event.getRawY() - downRawY;
+                        if (!moved && Math.hypot(dx, dy) > touchSlop) {
+                            moved = true;
+                        }
+                        if (moved) {
+                            v.setTranslationX(clampMenuX(startTx + dx));
+                            v.setTranslationY(clampMenuY(startTy + dy));
+                        }
+                        return true;
+                    case MotionEvent.ACTION_UP:
+                        if (moved) {
+                            saveMenuPosition();
+                        } else {
+                            v.performClick();
+                        }
+                        v.setAlpha(MENU_IDLE_ALPHA);
+                        return true;
+                    case MotionEvent.ACTION_CANCEL:
+                        if (moved) {
+                            saveMenuPosition();
+                        }
+                        v.setAlpha(MENU_IDLE_ALPHA);
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+        });
+    }
+
+    private float clampMenuX(float tx) {
+        if (rootView == null || menuButton == null) {
+            return tx;
+        }
+        int rootWidth = rootView.getWidth();
+        int buttonWidth = menuButton.getWidth();
+        if (rootWidth <= 0 || buttonWidth <= 0) {
+            return tx;
+        }
+        int margin = dp(MENU_MARGIN_DP);
+        int baseLeft = menuButton.getLeft();
+        float min = margin - baseLeft;
+        float max = rootWidth - margin - buttonWidth - baseLeft;
+        if (max < min) {
+            return min;
+        }
+        return Math.max(min, Math.min(max, tx));
+    }
+
+    private float clampMenuY(float ty) {
+        if (rootView == null || menuButton == null) {
+            return ty;
+        }
+        int rootHeight = rootView.getHeight();
+        int buttonHeight = menuButton.getHeight();
+        if (rootHeight <= 0 || buttonHeight <= 0) {
+            return ty;
+        }
+        int margin = dp(MENU_MARGIN_DP);
+        int baseTop = menuButton.getTop();
+        float min = margin - baseTop;
+        float max = rootHeight - margin - buttonHeight - baseTop;
+        if (max < min) {
+            return min;
+        }
+        return Math.max(min, Math.min(max, ty));
+    }
+
+    private void applyMenuPosition() {
+        if (rootView == null || menuButton == null) {
+            return;
+        }
+        int rootWidth = rootView.getWidth();
+        int rootHeight = rootView.getHeight();
+        int buttonWidth = menuButton.getWidth();
+        int buttonHeight = menuButton.getHeight();
+        if (rootWidth <= 0 || rootHeight <= 0 || buttonWidth <= 0 || buttonHeight <= 0) {
+            return;
+        }
+        int margin = dp(MENU_MARGIN_DP);
+        int availableWidth = Math.max(0, rootWidth - buttonWidth - margin * 2);
+        int availableHeight = Math.max(0, rootHeight - buttonHeight - margin * 2);
+        float desiredLeft = margin + clamp01(menuXFrac) * availableWidth;
+        float desiredTop = margin + clamp01(menuYFrac) * availableHeight;
+        menuButton.setTranslationX(clampMenuX(desiredLeft - menuButton.getLeft()));
+        menuButton.setTranslationY(clampMenuY(desiredTop - menuButton.getTop()));
+    }
+
+    private void saveMenuPosition() {
+        if (rootView == null || menuButton == null) {
+            return;
+        }
+        int rootWidth = rootView.getWidth();
+        int rootHeight = rootView.getHeight();
+        int buttonWidth = menuButton.getWidth();
+        int buttonHeight = menuButton.getHeight();
+        if (rootWidth <= 0 || rootHeight <= 0 || buttonWidth <= 0 || buttonHeight <= 0) {
+            return;
+        }
+        int margin = dp(MENU_MARGIN_DP);
+        int availableWidth = Math.max(0, rootWidth - buttonWidth - margin * 2);
+        int availableHeight = Math.max(0, rootHeight - buttonHeight - margin * 2);
+        float visualLeft = menuButton.getLeft() + menuButton.getTranslationX();
+        float visualTop = menuButton.getTop() + menuButton.getTranslationY();
+        menuXFrac = availableWidth > 0 ? clamp01((visualLeft - margin) / availableWidth) : 0f;
+        menuYFrac = availableHeight > 0 ? clamp01((visualTop - margin) / availableHeight) : 0f;
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                .edit()
+                .putFloat(PREF_MENU_X, menuXFrac)
+                .putFloat(PREF_MENU_Y, menuYFrac)
+                .apply();
     }
 
     private void showDesktopMenu(View anchor) {

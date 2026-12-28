@@ -13,6 +13,7 @@
     <string name="permission_denied">Izin kamera atau mikrofon ditolak.</string>
     <string name="blob_unsupported">Perangkat ini belum mendukung unduhan file ini.</string>
     <string name="menu">Menu</string>
+    <string name="menu_drag_hint">bisa digeser</string>
     <string name="desktop_mode">Mode desktop</string>
     <string name="desktop_mode_on">Mode desktop aktif</string>
     <string name="desktop_mode_off">Mode desktop nonaktif</string>
