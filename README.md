@@ -7,7 +7,7 @@ APK Android untuk membuka halaman web **Tera AI**:
 
 - **Latest release:** <https://github.com/bangbung2/Tera-Ai/releases/latest>
 - **APK v1.4.2:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.4.2/TeraAI-1.4.2.apk>
-- **SHA-256:** `24191519250c1ccb87713af6442a1544afab2ec04aca89be2406636452d6990c`
+- **SHA-256:** `ff361c89ecb4dae081592eb00aec6c1d01c7248ee186aa62208f71de3215d32f`
 - **APK v1.4.1:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.4.1/TeraAI-1.4.1.apk>
 - **SHA-256:** `808b0b3f948d09fe8e73d67773a7e4903ebb0cafcf680dd4a42a56925ff113fd`
 - **APK v1.4.0:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.4.0/TeraAI-1.4.0.apk>
@@ -23,7 +23,7 @@ APK Android untuk membuka halaman web **Tera AI**:
 
 - Membuka halaman Tera AI langsung dari aplikasi
 - Login dan sesi cookie tersimpan
-- Upload file dari galeri/dokumen
+- Upload file dari galeri/dokumen: pemilih file sistem terbuka dan semua jenis file bisa dipilih (bukan hanya file teks)
 - Unduhan file HTTP dan blob ke Downloads
 - Izin kamera dan mikrofon saat halaman memintanya
 - Tombol back mengikuti riwayat halaman
