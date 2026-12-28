@@ -537,11 +537,19 @@ html.tera-mobile[dir].tera-chat .home-page:not(.agent-input) {
   min-height: 0 !important;
 }
 
+html.tera-mobile[dir].tera-chat .home-page:not(.agent-input) .container {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
+
 html.tera-mobile[dir].tera-chat .home-page:not(.agent-input) .main,
 html.tera-mobile[dir].tera-chat .main {
   width: 100% !important;
   max-width: 100% !important;
   height: 100% !important;
+  margin: 0 !important;
   border-radius: 0 !important;
   overflow: hidden !important;
 }
@@ -879,4 +887,68 @@ html.tera-mobile[dir] .switch-mode_item .icon {
   width: 20px !important;
   height: 20px !important;
   flex: 0 0 20px !important;
+}
+
+/* ===== Presentation / writing input toolbars fit mobile width ===== */
+html.tera-mobile[dir] :is(.ppt-flexible-input, .ppt-classic-input, .ppt-beautify-input,
+  .write-essay-input, .write-paraphrase-input, .research-report-input) .search-toolbar {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+  padding: 6px 0 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+html.tera-mobile[dir] :is(.ppt-flexible-input, .ppt-classic-input, .ppt-beautify-input,
+  .write-essay-input, .write-paraphrase-input, .research-report-input) .search-toolbar__left {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  gap: 6px !important;
+}
+
+html.tera-mobile[dir] :is(.ppt-flexible-input, .ppt-classic-input, .ppt-beautify-input,
+  .write-essay-input, .write-paraphrase-input, .research-report-input) .search-toolbar__right {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+html.tera-mobile[dir] :is(.ppt-flexible-input, .ppt-classic-input, .ppt-beautify-input,
+  .write-essay-input, .write-paraphrase-input, .research-report-input) .credit-precheck-hint {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  font-size: 11px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+html.tera-mobile[dir] :is(.ppt-flexible-input, .ppt-classic-input, .ppt-beautify-input,
+  .write-essay-input, .write-paraphrase-input, .research-report-input) .search-toolbar__right .search-upload {
+  flex: 0 0 auto !important;
+}
+
+html.tera-mobile[dir] :is(.ppt-flexible-input, .ppt-classic-input, .ppt-beautify-input,
+  .write-essay-input, .write-paraphrase-input, .research-report-input) .search-toolbar__right .search-button--primary {
+  flex: 0 0 auto !important;
+  padding: 9px 12px !important;
+  font-size: 12px !important;
+  white-space: nowrap !important;
+}
+
+html.tera-mobile[dir] :is(.ppt-flexible-input, .ppt-classic-input, .ppt-beautify-input,
+  .write-essay-input, .write-paraphrase-input, .research-report-input) .type-switch {
+  gap: 6px !important;
+}
+
+html.tera-mobile[dir] :is(.ppt-flexible-input, .ppt-classic-input, .ppt-beautify-input,
+  .write-essay-input, .write-paraphrase-input, .research-report-input) .type-switch__item {
+  min-width: 0 !important;
+  padding: 10px 8px !important;
+  box-sizing: border-box !important;
 }
