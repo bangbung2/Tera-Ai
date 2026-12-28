@@ -6,10 +6,11 @@ APK Android untuk membuka halaman web **Tera AI**:
 ## Download
 
 - **Latest release:** <https://github.com/bangbung2/Tera-Ai/releases/latest>
+- **APK v1.3.2:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.3.2/TeraAI-1.3.2.apk>
+- **SHA-256:** `713518772f0b1cfcce6b8c0280865b5a02977678d3617698e3444c8481e59768`
 - **APK v1.3.1:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.3.1/TeraAI-1.3.1.apk>
 - **APK v1.3.0:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.3.0/TeraAI-1.3.0.apk>
 - **APK v1.2.0:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.2.0/TeraAI-1.2.0.apk>
-- **SHA-256:** `762985f5c1758f3a904e345394ee0fccb71a9b581027c64b1a86f9c051ddf671`
 - **APK v1.1.0:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.1.0/TeraAI-1.1.0.apk>
 - **APK v1.0.0:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.0.0/TeraAI-1.0.0.apk>
 - **Source code:** <https://github.com/bangbung2/Tera-Ai/tree/main/app/src/main>
@@ -25,17 +26,17 @@ APK Android untuk membuka halaman web **Tera AI**:
 - **Mode desktop** lewat menu ⋮: memakai user-agent desktop, viewport 1280px, dan preferensi tersimpan
 - **Tombol menu ⋮ bisa digeser** ke mana saja, posisinya tersimpan, dan semi-transparan saat tidak disentuh
 - **Mode gelap/terang** lewat menu ⋮: tampilan halaman, chat, dan aplikasi ikut berubah, preferensi tersimpan
-- **Tampilan chat ramah HP**: gelembung chat, teks jawaban AI, tabel, kode, dan riwayat mudah dibaca di layar kecil
+- **Tampilan chat ramah HP** (mode terang & gelap): chat penuh layar, file/Markdown yang dibuka tampil satu layar penuh, tidak lagi membelah layar
 - Tombol muat ulang halaman
 - Halaman error dan tombol coba lagi
 
 ## Instalasi
 
-1. Unduh `TeraAI-1.3.1.apk` dari halaman release.
+1. Unduh `TeraAI-1.3.2.apk` dari halaman release.
 2. Buka file APK di Android.
 3. Izinkan pemasangan dari sumber tidak dikenal jika diminta.
 
-Minimal Android 7.0 (API 24). Jika sudah memasang v1.1.0 atau v1.0.0, update ke v1.3.1 bisa langsung tanpa uninstall karena ditandatangani dengan kunci yang sama.
+Minimal Android 7.0 (API 24). Jika sudah memasang v1.1.0 atau v1.0.0, update ke v1.3.2 bisa langsung tanpa uninstall karena ditandatangani dengan kunci yang sama.
 
 ## Build dari source
 

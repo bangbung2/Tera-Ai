@@ -106,6 +106,7 @@ public class MainActivity extends Activity {
     private float menuXFrac = 1f;
     private float menuYFrac = 0f;
     private String darkModeCss;
+    private String mobileCss;
 
     private static final class PendingDownload {
         final String url;
@@ -566,10 +567,35 @@ public class MainActivity extends Activity {
         return darkModeCss;
     }
 
+    private String getMobileCss() {
+        if (mobileCss != null) {
+            return mobileCss;
+        }
+        try (InputStream input = getResources().openRawResource(R.raw.tera_mobile)) {
+            ByteArrayOutputStream output = new ByteArrayOutputStream();
+            byte[] buffer = new byte[4096];
+            int read;
+            while ((read = input.read(buffer)) != -1) {
+                output.write(buffer, 0, read);
+            }
+            mobileCss = output.toString("UTF-8");
+        } catch (Exception e) {
+            mobileCss = "";
+        }
+        return mobileCss;
+    }
+
     private void applyDarkModeToPage(WebView view) {
         if (view == null) {
             return;
         }
+        String mobileJs = "(function(){"
+                + "var id='tera-ai-mobile-style';"
+                + "var s=document.getElementById(id);"
+                + "if(!s){s=document.createElement('style');s.id=id;(document.head||document.documentElement).appendChild(s);}"
+                + "s.textContent=" + JSONObject.quote(getMobileCss()) + ";"
+                + "})();";
+        view.evaluateJavascript(mobileJs, null);
         String js;
         if (darkMode) {
             js = "(function(){"

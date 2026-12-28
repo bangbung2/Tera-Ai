@@ -1,0 +1,231 @@
+/* Mobile-friendly layout for Tera AI (always active on small screens) */
+@media (max-width: 768px) {
+  html[dir],
+  html[dir] body {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+
+  html[dir] .main,
+  html[dir] .container,
+  html[dir] .agent-history {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+
+  html[dir] .agent-history {
+    height: calc(100dvh - 60px) !important;
+    overflow: hidden !important;
+  }
+
+  html[dir] .agent-history .agent-layout {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex: 1 1 100% !important;
+    align-items: stretch !important;
+  }
+
+  html[dir] .agent-history .agent-layout .agent-wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 12px 12px 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  html[dir] .agent-history .agent-layout .agent-wrapper .bubble {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-top: 16px !important;
+  }
+
+  html[dir] .agent-history .input-area {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 10px 30px !important;
+    box-sizing: border-box !important;
+  }
+
+  html[dir] .agent-history .bottom-privacy {
+    bottom: 8px !important;
+    font-size: 11px !important;
+  }
+
+  html[dir] .reply-bubble,
+  html[dir] .require-bubble {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-bottom: 20px !important;
+  }
+
+  html[dir] .require-bubble-node {
+    max-width: 88% !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  html[dir] .reply-bubble .avatar-container,
+  html[dir] .message .avatar-container {
+    display: none !important;
+  }
+
+  html[dir] .reply-bubble .assistant-bubble {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    font-size: 15px !important;
+    line-height: 1.7 !important;
+  }
+
+  html[dir] .genflow-mardown,
+  html[dir] .reply-content {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  html[dir] .genflow-mardown :is(img, svg, video, canvas, iframe),
+  html[dir] .reply-content :is(img, svg, video, canvas, iframe) {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  html[dir] .genflow-mardown :is(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote),
+  html[dir] .reply-content :is(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote) {
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+  }
+
+  html[dir] .genflow-mardown table {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  html[dir] .genflow-mardown pre,
+  html[dir] .reply-content pre {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow-x: auto !important;
+  }
+
+  html[dir] .message {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-top: 18px !important;
+  }
+
+  html[dir] .chat .messages {
+    padding: 20px 12px 0 !important;
+    scrollbar-gutter: auto !important;
+  }
+
+  html[dir] .chat .input-area {
+    padding: 8px 10px 24px !important;
+  }
+
+  html[dir] .chat .tip {
+    padding: 4px 12px !important;
+  }
+
+  html[dir] .search-box {
+    padding: 12px !important;
+  }
+
+  html[dir] .search-box__actions {
+    right: 4px !important;
+  }
+
+  html[dir] .agent-input {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 9px 10px !important;
+    box-sizing: border-box !important;
+  }
+
+  html[dir] .search-toolbar {
+    gap: 6px !important;
+    padding: 6px 6px 0 !important;
+  }
+
+  html[dir] .search-toolbar .toolbar-right {
+    gap: 4px !important;
+  }
+
+  html[dir] .search-toolbar .toolbar-right .agent-continue-btn {
+    min-width: 88px !important;
+    padding: 0 10px !important;
+  }
+
+  /* File / Markdown result panel: full screen instead of squeezing the chat */
+  html[dir] .agent-history .agent-result.right-side-mode,
+  html[dir] .agent-history .agent-result.full-screen-mode {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    z-index: 2000 !important;
+    overflow: auto !important;
+    border: 0 !important;
+    background: #fff !important;
+  }
+
+  html[dir].tera-dark .agent-history .agent-result.right-side-mode,
+  html[dir].tera-dark .agent-history .agent-result.full-screen-mode {
+    background: #0b1220 !important;
+    color: #e5e7eb !important;
+  }
+
+  html[dir] .agent-result.right-side-mode .html-editor-container,
+  html[dir] .agent-result.right-side-mode .word-reader-wrap,
+  html[dir] .agent-result.right-side-mode .html-editor-main {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  html[dir] .agent-result.right-side-mode .html-editor-header {
+    height: 56px !important;
+    min-height: 56px !important;
+    padding: 0 8px !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+  }
+
+  html[dir] .agent-result.right-side-mode .html-editor-header .ppt-file-icon {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  html[dir] .agent-result.right-side-mode .html-editor-header .file-info .file-title {
+    font-size: 14px !important;
+  }
+
+  html[dir] .agent-result.right-side-mode .html-editor-header .file-info .file-desc {
+    font-size: 12px !important;
+  }
+
+  html[dir] .agent-result.right-side-mode .html-editor-wrapper {
+    height: calc(100% - 56px) !important;
+  }
+
+  html[dir] .agent-result.right-side-mode .switch-editor,
+  html[dir] .agent-result.right-side-mode .el-radio-group,
+  html[dir] .agent-result.right-side-mode .ppt-share-popover {
+    max-width: calc(100vw - 16px) !important;
+    width: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  html[dir] .chat-history-bar.web-chat-history-bar {
+    width: min(86vw, 340px) !important;
+    max-width: 86vw !important;
+  }
+}
