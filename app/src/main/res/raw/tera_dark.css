@@ -544,3 +544,233 @@ html[dir].tera-dark .chat-history-bar .action-container .meta {
     padding: 0 12px !important;
   }
 }
+
+/* ===== Mobile chat & result panel v1.4.1 ===== */
+html[dir].tera-dark body { overflow-x: hidden !important; }
+
+@media (max-width: 768px) {
+  /* Panel hasil/file di HP menjadi layar penuh, bukan 50:50 dengan chat */
+  html[dir].tera-dark .agent-history .agent-result.right-side-mode,
+  html[dir].tera-dark .agent-history .agent-result.full-screen-mode {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    z-index: 2000 !important;
+    border: 0 !important;
+    background: #0b1220 !important;
+  }
+  html[dir].tera-dark .agent-history:has(.agent-result.right-side-mode) .agent-layout,
+  html[dir].tera-dark .agent-history:has(.agent-result.full-screen-mode) .agent-layout {
+    visibility: hidden !important;
+  }
+
+  /* Header panel hasil: ringkas, toolbar bisa digeser, tidak menimpa judul */
+  html[dir].tera-dark .agent-result .html-editor-container {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+    background: #0b1220 !important;
+  }
+  html[dir].tera-dark .agent-result .html-editor-container .html-editor-header {
+    flex: 0 0 auto !important;
+    height: auto !important;
+    min-height: 54px !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 4px 8px !important;
+    padding: 10px 12px 6px !important;
+    margin: 0 !important;
+    background: #141a24 !important;
+    border-bottom: 1px solid #334155 !important;
+  }
+  html[dir].tera-dark .agent-result .html-editor-header .ppt-file-icon {
+    width: 30px !important;
+    height: 30px !important;
+    margin-right: 8px !important;
+  }
+  html[dir].tera-dark .agent-result .html-editor-header .file-info {
+    width: auto !important;
+    height: auto !important;
+    min-width: 0 !important;
+    flex: 1 1 130px !important;
+  }
+  html[dir].tera-dark .agent-result .html-editor-header .file-info .file-title {
+    margin: 0 0 2px !important;
+    font-size: 14px !important;
+    line-height: 18px !important;
+    color: #e5e7eb !important;
+  }
+  html[dir].tera-dark .agent-result .html-editor-header .file-info .file-desc {
+    font-size: 11px !important;
+    line-height: 15px !important;
+    color: #94a3b8 !important;
+  }
+  html[dir].tera-dark .agent-result .html-editor-header .html-editor-toolbar {
+    width: 100% !important;
+    height: auto !important;
+    flex-shrink: 1 !important;
+    justify-content: flex-start !important;
+    gap: 2px !important;
+    padding: 2px 0 4px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+  }
+  html[dir].tera-dark .agent-result .html-editor-toolbar::-webkit-scrollbar { display: none !important; }
+  html[dir].tera-dark .agent-result .html-editor-toolbar-item {
+    flex: 0 0 auto !important;
+    margin-left: 4px !important;
+    margin-right: 4px !important;
+  }
+  html[dir].tera-dark .agent-result .html-editor-toolbar-item .html-editor-toolbar-btn {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  html[dir].tera-dark .agent-result .html-editor-toolbar-item .el-button.el-button--default {
+    padding: 6px 10px !important;
+  }
+
+  /* Isi panel hasil mengisi sisa layar dan bisa digulir */
+  html[dir].tera-dark .agent-result .html-editor-container .html-editor-wrapper {
+    flex: 1 1 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    background: #0b1220 !important;
+  }
+  html[dir].tera-dark .agent-result .html-editor-container .html-editor-wrapper.has-switch {
+    height: auto !important;
+  }
+  html[dir].tera-dark .agent-result .html-editor-container .html-editor-wrapper .html-editor-main {
+    top: 0 !important;
+    height: 100% !important;
+    padding: 0 8px !important;
+  }
+  html[dir].tera-dark .agent-result .html-editor-container .switch-editor-wrapper {
+    flex: 0 0 auto !important;
+    height: auto !important;
+    padding: 8px 12px !important;
+  }
+  html[dir].tera-dark .agent-result .html-editor-container .switch-editor-wrapper .switch-editor {
+    max-width: 100% !important;
+    overflow-x: auto !important;
+  }
+
+  /* Bagian bawah chat tidak saling menimpa */
+  html[dir].tera-dark .agent-history .bottom-privacy {
+    position: static !important;
+    transform: none !important;
+    left: auto !important;
+    right: auto !important;
+    margin: 0 !important;
+    padding: 0 8px 8px !important;
+    font-size: 11px !important;
+    line-height: 14px !important;
+  }
+  html[dir].tera-dark .agent-history .input-area {
+    padding: 0 10px 4px !important;
+  }
+  html[dir].tera-dark .agent-history .agent-layout .agent-wrapper {
+    padding-bottom: 12px !important;
+  }
+  html[dir].tera-dark .agent-input {
+    padding: 8px 10px !important;
+  }
+  html[dir].tera-dark .agent-input .search-toolbar {
+    gap: 6px !important;
+  }
+  html[dir].tera-dark .agent-input .search-toolbar .toolbar-right {
+    gap: 8px !important;
+    min-width: 0 !important;
+  }
+  html[dir].tera-dark .agent-input .search-toolbar .toolbar-right .upload-icon-btn {
+    width: 30px !important;
+    height: 30px !important;
+  }
+  html[dir].tera-dark .agent-input .search-toolbar .toolbar-right .upload-container {
+    padding: 6px 8px !important;
+    gap: 3px !important;
+  }
+  html[dir].tera-dark .agent-input .search-toolbar .toolbar-right .upload-container .upload-tip {
+    font-size: 12px !important;
+  }
+  html[dir].tera-dark .agent-input .search-toolbar .toolbar-right .agent-continue-btn {
+    min-width: 0 !important;
+    height: 34px !important;
+    padding: 0 10px !important;
+    font-size: 13px !important;
+    white-space: nowrap !important;
+  }
+  html[dir].tera-dark .agent-input .search-toolbar .toolbar-right .chat-search-button {
+    width: 34px !important;
+    height: 34px !important;
+  }
+}
+
+/* ===== Full-screen file / markdown result panel (mobile) ===== */
+html[dir].tera-dark .agent-result,
+html[dir].tera-dark .agent-result .html-editor-container,
+html[dir].tera-dark .agent-result .html-editor-wrapper,
+html[dir].tera-dark .agent-result .html-editor-main,
+html[dir].tera-dark .agent-result .word-reader-wrap,
+html[dir].tera-dark .agent-result .code-render-wrap {
+  background-color: #0b1220 !important;
+  color: #e5e7eb !important;
+}
+
+html[dir].tera-dark .agent-result .html-editor-header {
+  background-color: #141a24 !important;
+  border-color: #334155 !important;
+}
+
+html[dir].tera-dark .agent-result .file-title,
+html[dir].tera-dark .agent-result .html-editor-main :is(h1,h2,h3,h4,h5,h6,p,li,strong,em,td,th,blockquote,span,div) {
+  color: #e5e7eb !important;
+}
+
+html[dir].tera-dark .agent-result .file-desc { color: #94a3b8 !important; }
+
+html[dir].tera-dark .agent-result .html-editor-toolbar-btn:hover { background-color: #1e293b !important; }
+
+html[dir].tera-dark .agent-result pre {
+  background: #0f172a !important;
+  color: #e5e7eb !important;
+  border: 1px solid #334155 !important;
+  border-radius: 10px !important;
+  padding: 12px !important;
+  overflow-x: auto !important;
+}
+
+html[dir].tera-dark .agent-result pre code {
+  background: transparent !important;
+  color: #e5e7eb !important;
+}
+
+html[dir].tera-dark .agent-result table th { background-color: #1e293b !important; color: #f8fafc !important; }
+html[dir].tera-dark .agent-result table tr { background-color: #141a24 !important; }
+html[dir].tera-dark .agent-result table tr:nth-child(2n) { background-color: #182130 !important; }
+html[dir].tera-dark .agent-result table th,
+html[dir].tera-dark .agent-result table td { border-color: #334155 !important; color: #e5e7eb !important; }
+
+/* Mobile header and opened result panel */
+html[dir].tera-dark .ppt-header,
+html[dir].tera-dark .wap-head {
+  background-color: #0b1220 !important;
+  color: #e5e7eb !important;
+}
+html[dir].tera-dark .ppt-header .header { color: #e5e7eb !important; }
+html[dir].tera-dark .ppt-header .back-btn img { filter: invert(1) brightness(1.6) !important; }
+html[dir].tera-dark .agent-result,
+html[dir].tera-dark .agent-result .html-editor-container,
+html[dir].tera-dark .agent-result .html-editor-main,
+html[dir].tera-dark .agent-result .word-reader-wrap {
+  background-color: #0b1220 !important;
+  color: #e5e7eb !important;
+}

@@ -1,26 +1,25 @@
-/* Mobile-friendly layout for Tera AI (always active on small screens) */
-@media (max-width: 768px) {
-  html[dir],
-  html[dir] body {
+/* Mobile-friendly layout for Tera AI (active when HTML has .tera-mobile) */
+  html.tera-mobile[dir],
+  html.tera-mobile[dir] body {
     width: 100% !important;
     max-width: 100% !important;
     overflow-x: hidden !important;
   }
 
-  html[dir] .main,
-  html[dir] .container,
-  html[dir] .agent-history {
+  html.tera-mobile[dir] .main,
+  html.tera-mobile[dir] .container,
+  html.tera-mobile[dir] .agent-history {
     width: 100% !important;
     max-width: 100% !important;
     overflow-x: hidden !important;
   }
 
-  html[dir] .agent-history {
+  html.tera-mobile[dir] .agent-history {
     height: calc(100dvh - 60px) !important;
     overflow: hidden !important;
   }
 
-  html[dir] .agent-history .agent-layout {
+  html.tera-mobile[dir] .agent-history .agent-layout {
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
@@ -28,50 +27,50 @@
     align-items: stretch !important;
   }
 
-  html[dir] .agent-history .agent-layout .agent-wrapper {
+  html.tera-mobile[dir] .agent-history .agent-layout .agent-wrapper {
     width: 100% !important;
     max-width: 100% !important;
     padding: 12px 12px 0 !important;
     box-sizing: border-box !important;
   }
 
-  html[dir] .agent-history .agent-layout .agent-wrapper .bubble {
+  html.tera-mobile[dir] .agent-history .agent-layout .agent-wrapper .bubble {
     width: 100% !important;
     max-width: 100% !important;
     padding-top: 16px !important;
   }
 
-  html[dir] .agent-history .input-area {
+  html.tera-mobile[dir] .agent-history .input-area {
     width: 100% !important;
     max-width: 100% !important;
     padding: 0 10px 30px !important;
     box-sizing: border-box !important;
   }
 
-  html[dir] .agent-history .bottom-privacy {
+  html.tera-mobile[dir] .agent-history .bottom-privacy {
     bottom: 8px !important;
     font-size: 11px !important;
   }
 
-  html[dir] .reply-bubble,
-  html[dir] .require-bubble {
+  html.tera-mobile[dir] .reply-bubble,
+  html.tera-mobile[dir] .require-bubble {
     width: 100% !important;
     max-width: 100% !important;
     margin-bottom: 20px !important;
   }
 
-  html[dir] .require-bubble-node {
+  html.tera-mobile[dir] .require-bubble-node {
     max-width: 88% !important;
     word-break: break-word !important;
     overflow-wrap: anywhere !important;
   }
 
-  html[dir] .reply-bubble .avatar-container,
-  html[dir] .message .avatar-container {
+  html.tera-mobile[dir] .reply-bubble .avatar-container,
+  html.tera-mobile[dir] .message .avatar-container {
     display: none !important;
   }
 
-  html[dir] .reply-bubble .assistant-bubble {
+  html.tera-mobile[dir] .reply-bubble .assistant-bubble {
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
@@ -79,26 +78,26 @@
     line-height: 1.7 !important;
   }
 
-  html[dir] .genflow-mardown,
-  html[dir] .reply-content {
+  html.tera-mobile[dir] .genflow-mardown,
+  html.tera-mobile[dir] .reply-content {
     max-width: 100% !important;
     min-width: 0 !important;
     overflow-wrap: anywhere !important;
   }
 
-  html[dir] .genflow-mardown :is(img, svg, video, canvas, iframe),
-  html[dir] .reply-content :is(img, svg, video, canvas, iframe) {
+  html.tera-mobile[dir] .genflow-mardown :is(img, svg, video, canvas, iframe),
+  html.tera-mobile[dir] .reply-content :is(img, svg, video, canvas, iframe) {
     max-width: 100% !important;
     height: auto !important;
   }
 
-  html[dir] .genflow-mardown :is(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote),
-  html[dir] .reply-content :is(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote) {
+  html.tera-mobile[dir] .genflow-mardown :is(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote),
+  html.tera-mobile[dir] .reply-content :is(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote) {
     overflow-wrap: anywhere !important;
     word-break: break-word !important;
   }
 
-  html[dir] .genflow-mardown table {
+  html.tera-mobile[dir] .genflow-mardown table {
     display: block !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -106,64 +105,64 @@
     -webkit-overflow-scrolling: touch !important;
   }
 
-  html[dir] .genflow-mardown pre,
-  html[dir] .reply-content pre {
+  html.tera-mobile[dir] .genflow-mardown pre,
+  html.tera-mobile[dir] .reply-content pre {
     max-width: 100% !important;
     box-sizing: border-box !important;
     overflow-x: auto !important;
   }
 
-  html[dir] .message {
+  html.tera-mobile[dir] .message {
     width: 100% !important;
     max-width: 100% !important;
     padding-top: 18px !important;
   }
 
-  html[dir] .chat .messages {
+  html.tera-mobile[dir] .chat .messages {
     padding: 20px 12px 0 !important;
     scrollbar-gutter: auto !important;
   }
 
-  html[dir] .chat .input-area {
+  html.tera-mobile[dir] .chat .input-area {
     padding: 8px 10px 24px !important;
   }
 
-  html[dir] .chat .tip {
+  html.tera-mobile[dir] .chat .tip {
     padding: 4px 12px !important;
   }
 
-  html[dir] .search-box {
+  html.tera-mobile[dir] .search-box {
     padding: 12px !important;
   }
 
-  html[dir] .search-box__actions {
+  html.tera-mobile[dir] .search-box__actions {
     right: 4px !important;
   }
 
-  html[dir] .agent-input {
+  html.tera-mobile[dir] .agent-input {
     width: 100% !important;
     max-width: 100% !important;
     padding: 9px 10px !important;
     box-sizing: border-box !important;
   }
 
-  html[dir] .search-toolbar {
+  html.tera-mobile[dir] .search-toolbar {
     gap: 6px !important;
     padding: 6px 6px 0 !important;
   }
 
-  html[dir] .search-toolbar .toolbar-right {
+  html.tera-mobile[dir] .search-toolbar .toolbar-right {
     gap: 4px !important;
   }
 
-  html[dir] .search-toolbar .toolbar-right .agent-continue-btn {
+  html.tera-mobile[dir] .search-toolbar .toolbar-right .agent-continue-btn {
     min-width: 88px !important;
     padding: 0 10px !important;
   }
 
   /* File / Markdown result panel: full screen instead of squeezing the chat */
-  html[dir] .agent-history .agent-result.right-side-mode,
-  html[dir] .agent-history .agent-result.full-screen-mode {
+  html.tera-mobile[dir] .agent-history .agent-result.right-side-mode,
+  html.tera-mobile[dir] .agent-history .agent-result.full-screen-mode {
     position: fixed !important;
     top: 0 !important;
     right: 0 !important;
@@ -178,20 +177,20 @@
     background: #fff !important;
   }
 
-  html[dir].tera-dark .agent-history .agent-result.right-side-mode,
-  html[dir].tera-dark .agent-history .agent-result.full-screen-mode {
+  html.tera-mobile[dir].tera-dark .agent-history .agent-result.right-side-mode,
+  html.tera-mobile[dir].tera-dark .agent-history .agent-result.full-screen-mode {
     background: #0b1220 !important;
     color: #e5e7eb !important;
   }
 
-  html[dir] .agent-result.right-side-mode .html-editor-container,
-  html[dir] .agent-result.right-side-mode .word-reader-wrap,
-  html[dir] .agent-result.right-side-mode .html-editor-main {
+  html.tera-mobile[dir] .agent-result.right-side-mode .html-editor-container,
+  html.tera-mobile[dir] .agent-result.right-side-mode .word-reader-wrap,
+  html.tera-mobile[dir] .agent-result.right-side-mode .html-editor-main {
     width: 100% !important;
     max-width: 100% !important;
   }
 
-  html[dir] .agent-result.right-side-mode .html-editor-header {
+  html.tera-mobile[dir] .agent-result.right-side-mode .html-editor-header {
     height: 56px !important;
     min-height: 56px !important;
     padding: 0 8px !important;
@@ -199,33 +198,505 @@
     box-sizing: border-box !important;
   }
 
-  html[dir] .agent-result.right-side-mode .html-editor-header .ppt-file-icon {
+  html.tera-mobile[dir] .agent-result.right-side-mode .html-editor-header .ppt-file-icon {
     width: 32px !important;
     height: 32px !important;
   }
 
-  html[dir] .agent-result.right-side-mode .html-editor-header .file-info .file-title {
+  html.tera-mobile[dir] .agent-result.right-side-mode .html-editor-header .file-info .file-title {
     font-size: 14px !important;
   }
 
-  html[dir] .agent-result.right-side-mode .html-editor-header .file-info .file-desc {
+  html.tera-mobile[dir] .agent-result.right-side-mode .html-editor-header .file-info .file-desc {
     font-size: 12px !important;
   }
 
-  html[dir] .agent-result.right-side-mode .html-editor-wrapper {
+  html.tera-mobile[dir] .agent-result.right-side-mode .html-editor-wrapper {
     height: calc(100% - 56px) !important;
   }
 
-  html[dir] .agent-result.right-side-mode .switch-editor,
-  html[dir] .agent-result.right-side-mode .el-radio-group,
-  html[dir] .agent-result.right-side-mode .ppt-share-popover {
+  html.tera-mobile[dir] .agent-result.right-side-mode .switch-editor,
+  html.tera-mobile[dir] .agent-result.right-side-mode .el-radio-group,
+  html.tera-mobile[dir] .agent-result.right-side-mode .ppt-share-popover {
     max-width: calc(100vw - 16px) !important;
     width: auto !important;
     box-sizing: border-box !important;
   }
 
-  html[dir] .chat-history-bar.web-chat-history-bar {
+  html.tera-mobile[dir] .chat-history-bar.web-chat-history-bar {
     width: min(86vw, 340px) !important;
     max-width: 86vw !important;
+  }
+}
+
+/* Extra room & readable file/markdown preview on phones */
+@media (max-width: 768px) {
+  html.tera-mobile[dir] .agent-result {
+    box-sizing: border-box !important;
+    font-size: 15px !important;
+  }
+
+  html.tera-mobile[dir] .agent-result .html-editor-main,
+  html.tera-mobile[dir] .agent-result .word-reader-wrap,
+  html.tera-mobile[dir] .agent-result .code-render-wrap {
+    box-sizing: border-box !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    padding-bottom: 18px !important;
+  }
+
+  html.tera-mobile[dir] .agent-result :is(pre, table, img, svg, video, canvas, iframe) {
+    max-width: 100% !important;
+  }
+
+  html.tera-mobile[dir] .agent-result table {
+    display: block !important;
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  html.tera-mobile[dir] .agent-result pre { overflow-x: auto !important; }
+
+  html.tera-mobile[dir] .html-editor-toolbar-item {
+    margin-left: 2px !important;
+    margin-right: 2px !important;
+  }
+
+  html.tera-mobile[dir] .html-editor-toolbar-btn {
+    width: 34px !important;
+    height: 34px !important;
+  }
+}
+
+/* ===== Mobile chat & result panel v1.4.1 (always active) ===== */
+@media (max-width: 768px) {
+  html.tera-mobile[dir] .agent-history:has(.agent-result.right-side-mode) .agent-layout,
+  html.tera-mobile[dir] .agent-history:has(.agent-result.full-screen-mode) .agent-layout {
+    visibility: hidden !important;
+  }
+
+  html.tera-mobile[dir] .agent-result.right-side-mode,
+  html.tera-mobile[dir] .agent-result.full-screen-mode {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  html.tera-mobile[dir] .agent-result .html-editor-container {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+  }
+
+  html.tera-mobile[dir] .agent-result .html-editor-container .html-editor-header {
+    flex: 0 0 auto !important;
+    height: auto !important;
+    min-height: 54px !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 4px 8px !important;
+    padding: 10px 12px 6px !important;
+    margin: 0 !important;
+  }
+
+  html.tera-mobile[dir] .agent-result .html-editor-header .ppt-file-icon {
+    width: 30px !important;
+    height: 30px !important;
+    margin-right: 8px !important;
+  }
+
+  html.tera-mobile[dir] .agent-result .html-editor-header .file-info {
+    width: auto !important;
+    height: auto !important;
+    min-width: 0 !important;
+    flex: 1 1 130px !important;
+  }
+
+  html.tera-mobile[dir] .agent-result .html-editor-header .file-info .file-title {
+    margin: 0 0 2px !important;
+    font-size: 14px !important;
+    line-height: 18px !important;
+  }
+
+  html.tera-mobile[dir] .agent-result .html-editor-header .file-info .file-desc {
+    font-size: 11px !important;
+    line-height: 15px !important;
+  }
+
+  html.tera-mobile[dir] .agent-result .html-editor-header .html-editor-toolbar {
+    width: 100% !important;
+    height: auto !important;
+    flex-shrink: 1 !important;
+    justify-content: flex-start !important;
+    gap: 2px !important;
+    padding: 2px 0 4px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+  }
+
+  html.tera-mobile[dir] .agent-result .html-editor-toolbar::-webkit-scrollbar { display: none !important; }
+
+  html.tera-mobile[dir] .agent-result .html-editor-toolbar-item {
+    flex: 0 0 auto !important;
+    margin-left: 4px !important;
+    margin-right: 4px !important;
+  }
+
+  html.tera-mobile[dir] .agent-result .html-editor-toolbar-item .html-editor-toolbar-btn {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  html.tera-mobile[dir] .agent-result .html-editor-toolbar-item .el-button.el-button--default {
+    padding: 6px 10px !important;
+  }
+
+  html.tera-mobile[dir] .agent-result .html-editor-container .html-editor-wrapper,
+  html.tera-mobile[dir] .agent-result .html-editor-container .html-editor-wrapper.has-switch {
+    flex: 1 1 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  html.tera-mobile[dir] .agent-result .html-editor-container .html-editor-wrapper .html-editor-main {
+    top: 0 !important;
+    height: 100% !important;
+    padding: 0 8px !important;
+  }
+
+  html.tera-mobile[dir] .agent-result .html-editor-container .switch-editor-wrapper {
+    flex: 0 0 auto !important;
+    height: auto !important;
+    padding: 8px 12px !important;
+  }
+
+  html.tera-mobile[dir] .agent-result .html-editor-container .switch-editor-wrapper .switch-editor {
+    max-width: 100% !important;
+    overflow-x: auto !important;
+  }
+
+  html.tera-mobile[dir] .agent-history .bottom-privacy {
+    position: static !important;
+    transform: none !important;
+    left: auto !important;
+    right: auto !important;
+    margin: 0 !important;
+    padding: 0 8px 8px !important;
+    font-size: 11px !important;
+    line-height: 14px !important;
+  }
+
+  html.tera-mobile[dir] .agent-history .input-area { padding: 0 10px 4px !important; }
+  html.tera-mobile[dir] .agent-history .agent-layout .agent-wrapper { padding-bottom: 12px !important; }
+  html.tera-mobile[dir] .agent-input { padding: 8px 10px !important; }
+  html.tera-mobile[dir] .agent-input .search-toolbar { gap: 6px !important; }
+  html.tera-mobile[dir] .agent-input .search-toolbar .toolbar-right { gap: 8px !important; min-width: 0 !important; }
+  html.tera-mobile[dir] .agent-input .search-toolbar .toolbar-right .upload-icon-btn { width: 30px !important; height: 30px !important; }
+  html.tera-mobile[dir] .agent-input .search-toolbar .toolbar-right .upload-container { padding: 6px 8px !important; gap: 3px !important; }
+  html.tera-mobile[dir] .agent-input .search-toolbar .toolbar-right .upload-container .upload-tip { font-size: 12px !important; }
+  html.tera-mobile[dir] .agent-input .search-toolbar .toolbar-right .agent-continue-btn {
+    min-width: 0 !important;
+    height: 34px !important;
+    padding: 0 10px !important;
+    font-size: 13px !important;
+    white-space: nowrap !important;
+  }
+  html.tera-mobile[dir] .agent-input .search-toolbar .toolbar-right .chat-search-button { width: 34px !important; height: 34px !important; }
+}
+
+/* Extra mobile safety: dialogs, promos, safe area, result toolbar */
+@media (max-width: 768px) {
+  html.tera-mobile[dir] {
+    -webkit-text-size-adjust: 100% !important;
+  }
+
+  html.tera-mobile[dir] .agent-history .input-area {
+    padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  html.tera-mobile[dir] .agent-history .bottom-privacy {
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  html.tera-mobile[dir] .agent-history .agent-wrapper {
+    padding-bottom: 12px !important;
+  }
+
+  html.tera-mobile[dir] .el-dialog,
+  html.tera-mobile[dir] .el-message-box,
+  html.tera-mobile[dir] .component-base-modal-index .content {
+    width: auto !important;
+    max-width: calc(100vw - 20px) !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  html.tera-mobile[dir] .operate-popup-box .container,
+  html.tera-mobile[dir] .operate-popup-box .container .image-container {
+    width: min(92vw, 500px) !important;
+    max-width: 92vw !important;
+  }
+
+  html.tera-mobile[dir] .operate-popup-box .container .image-container {
+    height: auto !important;
+    aspect-ratio: 4 / 3;
+  }
+
+  html.tera-mobile[dir] .operate-popup-box .container .close-img {
+    margin-top: 14px !important;
+  }
+
+  html.tera-mobile[dir] .operate-guide-box .guide-body .image-container {
+    width: min(92vw, 448px) !important;
+    max-width: 92vw !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9;
+  }
+
+  html.tera-mobile[dir] .operate-guide-box .guide-body .text-container {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  html.tera-mobile[dir] .agent-result.right-side-mode .html-editor-toolbar {
+    max-width: 56vw !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  html.tera-mobile[dir] .agent-result.right-side-mode .html-editor-toolbar .el-button {
+    flex-shrink: 0 !important;
+  }
+
+  html.tera-mobile[dir] .agent-result.right-side-mode .html-editor-header .file-info {
+    min-width: 0 !important;
+  }
+
+  html.tera-mobile[dir] .agent-result.right-side-mode .html-editor-header .file-info .file-title,
+  html.tera-mobile[dir] .agent-result.right-side-mode .html-editor-header .file-info .file-desc {
+    max-width: 100% !important;
+  }
+
+  html.tera-mobile[dir] .agent-result.right-side-mode .html-editor-wrapper .html-editor-main {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    box-sizing: border-box !important;
+  }
+
+
+
+/* ===== Full-screen app layout (mobile mode) ===== */
+html.tera-mobile[dir] .side-bar,
+html.tera-mobile[dir] .home-page .side-bar,
+html.tera-mobile[dir] .side-bar .guide,
+html.tera-mobile[dir] .operation-popup,
+html.tera-mobile[dir] .operation-guide,
+html.tera-mobile[dir] .operation-top-notice,
+html.tera-mobile[dir] .bottom-privacy {
+  display: none !important;
+}
+
+html.tera-mobile[dir] .home-page {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  left: 0 !important;
+}
+
+html.tera-mobile[dir] .login-header.header-container {
+  height: 56px !important;
+  padding: 0 12px !important;
+  gap: 10px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+html.tera-mobile[dir] .home-page {
+  top: 56px !important;
+  height: calc(100dvh - 56px) !important;
+}
+
+html.tera-mobile[dir].tera-chat .login-header.header-container {
+  display: none !important;
+}
+
+html.tera-mobile[dir].tera-chat .home-page {
+  top: 0 !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+}
+
+html.tera-mobile[dir].tera-chat .home-page .main,
+html.tera-mobile[dir].tera-chat .main {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+  overflow: hidden !important;
+}
+
+html.tera-mobile[dir].tera-chat .agent-history {
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
+html.tera-mobile[dir] .agent-history .input-area {
+  padding-bottom: 18px !important;
+}
+
+/* Any open result panel (Markdown, document, image, etc.) takes the whole screen */
+html.tera-mobile[dir] .agent-history .agent-result:not(.hidden-mode) {
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+  height: 100dvh !important;
+  z-index: 2147483000 !important;
+  overflow: auto !important;
+  border: 0 !important;
+  background: #fff !important;
+}
+
+html.tera-mobile[dir].tera-dark .agent-history .agent-result:not(.hidden-mode) {
+  background: #0b1220 !important;
+  color: #e5e7eb !important;
+}
+
+html.tera-mobile[dir] .agent-result .html-editor-container {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+}
+
+html.tera-mobile[dir] .agent-result .html-editor-header {
+  height: 54px !important;
+  min-height: 54px !important;
+  padding: 0 8px !important;
+  gap: 8px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+html.tera-mobile[dir] .agent-result .html-editor-header .file-info {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+
+html.tera-mobile[dir] .agent-result .html-editor-wrapper {
+  height: calc(100% - 54px) !important;
+}
+
+/* Extra mobile polish: compact header, scrollable toolbar, hide non-essential web guides */
+@media (max-width: 768px) {
+  html[dir] .pwa-guide,
+  html[dir] .operation-popup,
+  html[dir] .operation-guide,
+  html[dir] .operation-top-notice,
+  html[dir] .side-bar .switch-icon .guide {
+    display: none !important;
+  }
+
+  html[dir] .ppt-header {
+    min-height: 48px !important;
+    padding: 8px 8px 4px !important;
+    box-sizing: border-box !important;
+  }
+
+  html[dir] .ppt-header .back-btn { left: 10px !important; }
+  html[dir] .ppt-header .back-btn img { width: 18px !important; height: 18px !important; }
+  html[dir] .ppt-header .header { font-size: 16px !important; line-height: 26px !important; }
+
+  html[dir] .login-header.header-container {
+    height: 48px !important;
+    padding: 0 8px !important;
+  }
+
+  html[dir] .agent-history .agent-layout .agent-wrapper {
+    padding-bottom: 8px !important;
+    overscroll-behavior: contain !important;
+  }
+
+  html[dir] .agent-history .input-area {
+    padding-bottom: max(30px, env(safe-area-inset-bottom)) !important;
+  }
+
+  html[dir] .agent-result.right-side-mode .html-editor-header {
+    overflow: hidden !important;
+  }
+
+  html[dir] .agent-result.right-side-mode .html-editor-header .file-info {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+
+  html[dir] .agent-result.right-side-mode .html-editor-header .file-info .file-desc {
+    display: none !important;
+  }
+
+  html[dir] .agent-result.right-side-mode .html-editor-toolbar {
+    flex-shrink: 1 !important;
+    min-width: 0 !important;
+    max-width: 58% !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+  }
+
+  html[dir] .agent-result.right-side-mode .html-editor-toolbar::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  html[dir] .agent-result.right-side-mode .html-editor-toolbar-item {
+    flex-shrink: 0 !important;
+  }
+
+  html[dir] .agent-result.right-side-mode .html-editor-toolbar-btn {
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  html[dir] .agent-result.right-side-mode .html-editor-toolbar-icon {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  html[dir] .agent-result.right-side-mode .html-editor-wrapper {
+    height: calc(100% - 56px - env(safe-area-inset-bottom)) !important;
+  }
+
+  html[dir] .menu-panel--mega {
+    min-width: 0 !important;
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    left: 8px !important;
+    right: 8px !important;
+  }
+
+  html[dir] .ppt-share-popover,
+  html[dir] .agent-upload-popover .tool-bar-popover,
+  html[dir] .el-popper,
+  html[dir] .el-dropdown-menu {
+    max-width: calc(100vw - 16px) !important;
+  }
+
+  html[dir] .component-base-modal-index .content {
+    max-width: calc(100vw - 16px) !important;
+    min-width: 0 !important;
+    top: 12vh !important;
   }
 }
