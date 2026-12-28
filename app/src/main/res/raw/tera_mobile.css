@@ -749,13 +749,6 @@ html.tera-mobile[dir] .tera-result-fab[hidden] {
   display: none !important;
 }
 
-html.tera-mobile[dir] #tera-result-reopen {
-  top: 64px !important;
-  right: 12px !important;
-  left: auto !important;
-  max-width: calc(100vw - 24px) !important;
-}
-
 html.tera-mobile[dir] #tera-result-close {
   right: 12px !important;
   bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;

@@ -80,6 +80,7 @@ public class MainActivity extends Activity {
     private static final int MENU_DESKTOP = 1;
     private static final int MENU_RELOAD = 2;
     private static final int MENU_DARK = 3;
+    private static final int MENU_RESULT = 4;
     private static final int REQ_FILE = 1001;
     private static final int REQ_WEB_PERMISSIONS = 1002;
     private static final int REQ_STORAGE = 1003;
@@ -407,18 +408,53 @@ public class MainActivity extends Activity {
     }
 
     private void showDesktopMenu(View anchor) {
+        if (desktopMode || webView == null) {
+            showDesktopMenuPopup(anchor, 0);
+            return;
+        }
+        String js = "(function(){"
+                + "var a=window.__teraResult;"
+                + "return a&&a.hasPanel()?(a.isOpen()?2:1):0;"
+                + "})();";
+        webView.evaluateJavascript(js, value -> {
+            int resultState = 0;
+            try {
+                resultState = Integer.parseInt(value);
+            } catch (Exception ignored) {
+                // Page is not ready or does not have a result panel.
+            }
+            showDesktopMenuPopup(anchor, resultState);
+        });
+    }
+
+    private void showDesktopMenuPopup(View anchor, int resultState) {
         Context menuContext = new ContextThemeWrapper(this,
                 darkMode ? android.R.style.Theme_Material : android.R.style.Theme_Material_Light);
         PopupMenu popup = new PopupMenu(menuContext, anchor);
         Menu menu = popup.getMenu();
-        MenuItem desktopItem = menu.add(Menu.NONE, MENU_DESKTOP, 0, R.string.desktop_mode);
+        if (resultState > 0) {
+            int resultLabel = resultState == 2 ? R.string.close_file : R.string.view_file;
+            menu.add(Menu.NONE, MENU_RESULT, 0, resultLabel);
+        }
+        MenuItem desktopItem = menu.add(Menu.NONE, MENU_DESKTOP, 1, R.string.desktop_mode);
         desktopItem.setCheckable(true);
         desktopItem.setChecked(desktopMode);
-        MenuItem darkItem = menu.add(Menu.NONE, MENU_DARK, 1, R.string.dark_mode);
+        MenuItem darkItem = menu.add(Menu.NONE, MENU_DARK, 2, R.string.dark_mode);
         darkItem.setCheckable(true);
         darkItem.setChecked(darkMode);
-        menu.add(Menu.NONE, MENU_RELOAD, 2, R.string.reload);
+        menu.add(Menu.NONE, MENU_RELOAD, 3, R.string.reload);
         popup.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == MENU_RESULT) {
+                if (webView != null) {
+                    String js = "(function(){"
+                            + "var a=window.__teraResult;"
+                            + "if(!a)return false;"
+                            + "return a.isOpen()?a.close():a.open();"
+                            + "})();";
+                    webView.evaluateJavascript(js, null);
+                }
+                return true;
+            }
             if (item.getItemId() == MENU_DESKTOP) {
                 setDesktopMode(!desktopMode);
                 return true;

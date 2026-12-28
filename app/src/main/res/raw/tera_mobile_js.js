@@ -1,6 +1,14 @@
 (function () {
   var root = document.documentElement;
   var body = document.body;
+  var generation = (window.__teraMobileGeneration || 0) + 1;
+  window.__teraMobileGeneration = generation;
+  try {
+    if (window.__teraMobileObserver) {
+      window.__teraMobileObserver.disconnect();
+      window.__teraMobileObserver = null;
+    }
+  } catch (e) {}
 
   function panelOpen() {
     var nodes = document.querySelectorAll('.agent-result');
@@ -36,6 +44,7 @@
   if (desktop) {
     root.classList.remove('tera-phone');
     root.classList.remove('tera-result-open');
+    try { delete window.__teraResult; } catch (e) { window.__teraResult = null; }
     var oldReopen = document.getElementById('tera-result-reopen');
     var oldClose = document.getElementById('tera-result-close');
     if (oldReopen) oldReopen.hidden = true;
@@ -74,7 +83,10 @@
       if (window.__teraMobileObserver) {
         window.__teraMobileObserver.disconnect();
       }
-      var desktopObs = new MutationObserver(function () { syncDesktop(); });
+      var desktopObs = new MutationObserver(function () {
+        if (generation !== window.__teraMobileGeneration) return;
+        syncDesktop();
+      });
       desktopObs.observe(root, {
         childList: true,
         subtree: true,
@@ -88,7 +100,7 @@
 
   root.classList.add('tera-mobile');
   // Phone mode must never auto-open the web's side result panel. The user
-  // can open it on demand with the "Lihat file" button and close it again.
+  // can open it from the app menu ("Lihat file") and close it again.
   root.classList.add('tera-phone');
   syncChat();
 
@@ -101,7 +113,6 @@
     if (staleButtons[s].parentNode) staleButtons[s].parentNode.removeChild(staleButtons[s]);
   }
 
-  var reopenButton = null;
   var closeButton = null;
   var lastResultPanel = getResultPanel();
   var resultOpenByUser = wasResultOpen && !!lastResultPanel;
@@ -113,24 +124,7 @@
 
   function ensureResultButtons() {
     var container = document.body || root;
-    if (reopenButton && !reopenButton.isConnected) reopenButton = null;
     if (closeButton && !closeButton.isConnected) closeButton = null;
-    if (!reopenButton) {
-      reopenButton = document.createElement('button');
-      reopenButton.id = 'tera-result-reopen';
-      reopenButton.type = 'button';
-      reopenButton.className = 'tera-result-fab';
-      reopenButton.textContent = 'Lihat file';
-      reopenButton.addEventListener('click', function (event) {
-        event.preventDefault();
-        event.stopPropagation();
-        if (!getResultPanel()) return;
-        resultOpenByUser = true;
-        root.classList.add('tera-result-open');
-        syncResultUi();
-      });
-      container.appendChild(reopenButton);
-    }
     if (!closeButton) {
       closeButton = document.createElement('button');
       closeButton.id = 'tera-result-close';
@@ -154,7 +148,6 @@
       lastResultPanel = null;
       resultOpenByUser = false;
       root.classList.remove('tera-result-open');
-      if (reopenButton) reopenButton.hidden = true;
       if (closeButton) closeButton.hidden = true;
       return;
     }
@@ -169,9 +162,26 @@
       root.classList.remove('tera-result-open');
     }
     ensureResultButtons();
-    if (reopenButton) reopenButton.hidden = resultOpenByUser;
     if (closeButton) closeButton.hidden = !resultOpenByUser;
   }
+
+  window.__teraResult = {
+    hasPanel: function () { return !!getResultPanel(); },
+    isOpen: function () { return !!getResultPanel() && root.classList.contains('tera-result-open'); },
+    open: function () {
+      if (!getResultPanel()) return false;
+      resultOpenByUser = true;
+      root.classList.add('tera-result-open');
+      syncResultUi();
+      return true;
+    },
+    close: function () {
+      resultOpenByUser = false;
+      root.classList.remove('tera-result-open');
+      syncResultUi();
+      return true;
+    }
+  };
 
   syncResultUi();
   try {
@@ -184,6 +194,7 @@
       syncScheduled = true;
       (window.requestAnimationFrame || window.setTimeout)(function () {
         syncScheduled = false;
+        if (generation !== window.__teraMobileGeneration) return;
         root.classList.add('tera-mobile');
         root.classList.add('tera-phone');
         syncChat();

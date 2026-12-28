@@ -18,6 +18,8 @@
     <string name="desktop_mode_on">Mode desktop aktif</string>
     <string name="desktop_mode_off">Mode desktop nonaktif</string>
     <string name="reload">Muat ulang</string>
+    <string name="view_file">Lihat file</string>
+    <string name="close_file">Tutup panel</string>
     <string name="dark_mode">Mode gelap</string>
     <string name="dark_mode_on">Mode gelap aktif</string>
     <string name="dark_mode_off">Mode gelap nonaktif</string>
