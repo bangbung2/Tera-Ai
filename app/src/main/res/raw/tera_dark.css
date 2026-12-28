@@ -861,7 +861,7 @@ html[dir].tera-dark a svg {
 }
 
 /* Inputs, selects and textareas that still use a white background. */
-html[dir].tera-dark input,
+html[dir].tera-dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
 html[dir].tera-dark textarea,
 html[dir].tera-dark select {
   background-color: #141a24 !important;
@@ -872,4 +872,65 @@ html[dir].tera-dark select {
 html[dir].tera-dark input::placeholder,
 html[dir].tera-dark textarea::placeholder {
   color: #94a3b8 !important;
+}
+
+/* ===== v1.4.12: icon strokes, popper arrows, broken-image fallback ===== */
+html[dir].tera-dark .el-popper__arrow::before,
+html[dir].tera-dark .el-popper.is-light .el-popper__arrow::before {
+  background-color: #141a24 !important;
+  border-color: #334155 !important;
+}
+
+html[dir].tera-dark .el-message-box__title,
+html[dir].tera-dark .el-dialog__title,
+html[dir].tera-dark .el-message__content,
+html[dir].tera-dark .el-notification__title,
+html[dir].tera-dark .el-notification__content {
+  color: #f8fafc !important;
+}
+
+html[dir].tera-dark .el-button--default:not(.is-text):not(.is-link),
+html[dir].tera-dark .el-button:not(.el-button--primary):not(.el-button--success):not(.el-button--warning):not(.el-button--danger):not(.is-text):not(.is-link) {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  color: #e5e7eb !important;
+}
+
+html[dir].tera-dark .el-select-dropdown__item.is-selected {
+  color: #60a5fa !important;
+}
+
+/* A broken image is retried first; if the host is unreachable, hide the
+   broken-image glyph and alt text instead of leaving a torn placeholder. */
+html[dir].tera-dark img.tera-img-broken {
+  visibility: hidden !important;
+}
+
+
+/* ===== v1.4.12: title, category tabs & home panel dark polish ===== */
+html[dir].tera-dark .main .search-area .title,
+html[dir].tera-dark .search-area > .title {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  background-image: none !important;
+}
+
+html[dir].tera-dark .switch-mode_item {
+  background-color: transparent !important;
+  border-color: #334155 !important;
+  color: #e5e7eb !important;
+}
+
+html[dir].tera-dark .switch-mode_item--active {
+  background-color: rgba(34, 109, 246, 0.18) !important;
+  border-color: #3b82f6 !important;
+  color: #93c5fd !important;
+}
+
+html[dir].tera-dark .switch-mode_item:hover {
+  background-color: #1e293b !important;
+}
+
+html[dir].tera-dark .switch-mode_item--active:hover {
+  background-color: rgba(34, 109, 246, 0.26) !important;
 }

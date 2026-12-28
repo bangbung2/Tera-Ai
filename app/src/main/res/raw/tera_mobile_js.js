@@ -199,44 +199,107 @@
     return (hi + 0.05) / (lo + 0.05);
   }
 
+  function blendColor(top, bottom) {
+    var a = Math.max(0, Math.min(1, top[3]));
+    return [
+      top[0] * a + bottom[0] * (1 - a),
+      top[1] * a + bottom[1] * (1 - a),
+      top[2] * a + bottom[2] * (1 - a),
+      1
+    ];
+  }
+
   function effectiveBackground(el) {
     var node = el;
     var guard = 0;
+    var layers = [];
     while (node && node.nodeType === 1 && guard++ < 40) {
       var style = window.getComputedStyle(node);
-      if (style.backgroundImage && style.backgroundImage !== 'none') return null;
       var bg = parseCssColor(style.backgroundColor);
-      if (bg && bg[3] > 0.55) return bg;
+      if (bg && bg[3] > 0.02) {
+        layers.push(bg);
+        if (bg[3] >= 0.98) break;
+      }
       node = node.parentElement;
     }
-    return [11, 18, 32, 1];
+    var base = [11, 18, 32, 1];
+    for (var i = layers.length - 1; i >= 0; i--) base = blendColor(layers[i], base);
+    return base;
+  }
+
+  function withRetryParam(raw) {
+    var hash = '';
+    var cut = raw.indexOf('#');
+    if (cut >= 0) { hash = raw.slice(cut); raw = raw.slice(0, cut); }
+    return raw + (raw.indexOf('?') >= 0 ? '&' : '?') + 'tera_retry=1' + hash;
+  }
+
+  function retryImage(img) {
+    var raw = img.getAttribute('src') || '';
+    if (!raw || raw.indexOf('data:') === 0 || raw.indexOf('blob:') === 0) {
+      img.classList.add('tera-img-broken');
+      return;
+    }
+    img.dataset.teraImgRetry = '1';
+    img.loading = 'eager';
+    img.referrerPolicy = 'no-referrer';
+    try { img.src = withRetryParam(raw); } catch (e) {
+      img.classList.add('tera-img-broken');
+    }
+  }
+
+  function watchImage(img) {
+    if (img.dataset.teraImgWatch) return;
+    img.dataset.teraImgWatch = '1';
+    img.addEventListener('error', function () {
+      if (this.naturalWidth > 0) return;
+      if (!this.dataset.teraImgRetry) {
+        retryImage(this);
+        return;
+      }
+      this.classList.add('tera-img-broken');
+    });
+    img.addEventListener('load', function () {
+      if (this.naturalWidth > 0) this.classList.remove('tera-img-broken');
+    });
   }
 
   function retryBrokenImages() {
     var imgs = document.querySelectorAll('img');
     for (var i = 0; i < imgs.length; i++) {
       var img = imgs[i];
-      if (img.dataset.teraImgRetry) continue;
       var src = img.getAttribute('src') || '';
       if (!src || src.indexOf('data:') === 0 || src.indexOf('blob:') === 0) continue;
-      if (img.complete && img.naturalWidth === 0) {
-        img.dataset.teraImgRetry = '1';
-        img.loading = 'eager';
-        img.referrerPolicy = 'no-referrer';
-        try { img.src = src + (src.indexOf('?') >= 0 ? '&' : '?') + 'tera_retry=1'; } catch (e) {}
-      } else if (!img.dataset.teraImgWatch) {
-        img.dataset.teraImgWatch = '1';
-        img.addEventListener('error', function () {
-          if (this.dataset.teraImgRetry) return;
-          var raw = this.getAttribute('src') || '';
-          if (!raw || raw.indexOf('data:') === 0 || raw.indexOf('blob:') === 0) return;
-          this.dataset.teraImgRetry = '1';
-          this.loading = 'eager';
-          this.referrerPolicy = 'no-referrer';
-          try { this.src = raw + (raw.indexOf('?') >= 0 ? '&' : '?') + 'tera_retry=1'; } catch (e) {}
-        });
+      watchImage(img);
+      if (!img.dataset.teraImgRetry && img.complete && img.naturalWidth === 0) {
+        retryImage(img);
       }
     }
+  }
+
+  function recolorSvgIcon(el, bg, target) {
+    var shapes = el.querySelectorAll('path,circle,rect,line,polyline,polygon,ellipse');
+    var changed = false;
+    for (var k = 0; k < shapes.length; k++) {
+      var ss = window.getComputedStyle(shapes[k]);
+      var f = parseCssColor(ss.fill);
+      var st = parseCssColor(ss.stroke);
+      if (f && f[3] >= 0.2 && contrastRatio(f, bg) < 3) {
+        shapes[k].style.setProperty('fill', target, 'important');
+        changed = true;
+      }
+      if (st && st[3] >= 0.2 && contrastRatio(st, bg) < 3) {
+        shapes[k].style.setProperty('stroke', target, 'important');
+        changed = true;
+      }
+    }
+    if (!changed) return false;
+    el.style.setProperty('color', target, 'important');
+    var sf = parseCssColor(window.getComputedStyle(el).fill);
+    if (sf && sf[3] >= 0.2 && contrastRatio(sf, bg) < 3) {
+      el.style.setProperty('fill', target, 'important');
+    }
+    return true;
   }
 
   function fixDarkContrast() {
@@ -265,23 +328,18 @@
       if (hasText && el.closest('.agent-result') && el.querySelector('img,video,canvas')) continue;
       var bg = effectiveBackground(el);
       if (!bg) continue;
-      var cs = window.getComputedStyle(el);
-      var fg = isIcon ? (parseCssColor(cs.fill) || parseCssColor(cs.color))
-        : parseCssColor(cs.color);
-      if (!fg || fg[3] < 0.2) continue;
-      if (contrastRatio(fg, bg) >= 3) continue;
       var target = colorLuminance(bg) > 0.48
         ? 'rgb(15,23,42)' : 'rgb(248,250,252)';
       if (isIcon) {
-        el.style.setProperty('color', target, 'important');
-        el.style.setProperty('fill', target, 'important');
-        var shapes = el.querySelectorAll('path,circle,rect,line,polyline,polygon,ellipse');
-        for (var k = 0; k < shapes.length; k++) {
-          shapes[k].style.setProperty('fill', target, 'important');
-        }
-      } else {
-        el.style.setProperty('color', target, 'important');
+        if (recolorSvgIcon(el, bg, target)) changed++;
+        if (changed > 450) break;
+        continue;
       }
+      var cs = window.getComputedStyle(el);
+      var fg = parseCssColor(cs.color);
+      if (!fg || fg[3] < 0.2) continue;
+      if (contrastRatio(fg, bg) >= 3) continue;
+      el.style.setProperty('color', target, 'important');
       changed++;
       if (changed > 450) break;
     }

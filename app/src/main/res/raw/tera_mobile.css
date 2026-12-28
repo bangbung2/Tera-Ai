@@ -499,7 +499,7 @@
 
 /* ===== Full-screen app layout (mobile mode) ===== */
 html.tera-mobile[dir] .side-bar,
-html.tera-mobile[dir] .home-page .side-bar,
+html.tera-mobile[dir] .home-page:not(.agent-input) .side-bar,
 html.tera-mobile[dir] .side-bar .guide,
 html.tera-mobile[dir] .operation-popup,
 html.tera-mobile[dir] .operation-guide,
@@ -508,7 +508,7 @@ html.tera-mobile[dir] .bottom-privacy {
   display: none !important;
 }
 
-html.tera-mobile[dir] .home-page {
+html.tera-mobile[dir] .home-page:not(.agent-input) {
   width: 100vw !important;
   max-width: 100vw !important;
   left: 0 !important;
@@ -522,7 +522,7 @@ html.tera-mobile[dir] .login-header.header-container {
   box-sizing: border-box !important;
 }
 
-html.tera-mobile[dir] .home-page {
+html.tera-mobile[dir] .home-page:not(.agent-input) {
   top: 56px !important;
   height: calc(100dvh - 56px) !important;
 }
@@ -531,13 +531,13 @@ html.tera-mobile[dir].tera-chat .login-header.header-container {
   display: none !important;
 }
 
-html.tera-mobile[dir].tera-chat .home-page {
+html.tera-mobile[dir].tera-chat .home-page:not(.agent-input) {
   top: 0 !important;
   height: 100dvh !important;
   min-height: 0 !important;
 }
 
-html.tera-mobile[dir].tera-chat .home-page .main,
+html.tera-mobile[dir].tera-chat .home-page:not(.agent-input) .main,
 html.tera-mobile[dir].tera-chat .main {
   width: 100% !important;
   max-width: 100% !important;
@@ -823,4 +823,60 @@ html.tera-mobile[dir] .chat .messages > .back-btn {
   transform: none !important;
   z-index: 50 !important;
   margin: 0 0 10px 0 !important;
+}
+
+
+/* ===== Symmetric home layout + equal category tabs (v1.4.12) ===== */
+html.tera-mobile[dir] .home-page:not(.agent-input) .container {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 0 8px 0 !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+html.tera-mobile[dir]:not(.tera-chat) .home-page:not(.agent-input) .main {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  max-width: none !important;
+  margin-left: 8px !important;
+  margin-right: 8px !important;
+  border-radius: 16px !important;
+}
+
+html.tera-mobile[dir] .switch-mode {
+  width: 100% !important;
+  max-width: 100% !important;
+  gap: 6px !important;
+  padding: 0 2px !important;
+  box-sizing: border-box !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  overflow: visible !important;
+}
+
+html.tera-mobile[dir] .switch-mode_item {
+  flex: 1 1 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  padding: 8px 4px !important;
+  min-height: 64px !important;
+  box-sizing: border-box !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  text-align: center !important;
+  font-size: 12px !important;
+  line-height: 15px !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+  border-radius: 18px !important;
+}
+
+html.tera-mobile[dir] .switch-mode_item .icon {
+  width: 20px !important;
+  height: 20px !important;
+  flex: 0 0 20px !important;
 }
