@@ -6,6 +6,8 @@ APK Android untuk membuka halaman web **Tera AI**:
 ## Download
 
 - **Latest release:** <https://github.com/bangbung2/Tera-Ai/releases/latest>
+- **APK v1.3.0:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.3.0/TeraAI-1.3.0.apk>
+- **SHA-256:** `fecb7141c41a073ffde748e997e469e9fed54bb6793ab6c5f1b9738a5a16d101`
 - **APK v1.2.0:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.2.0/TeraAI-1.2.0.apk>
 - **SHA-256:** `8590093949f55e34e13c5325810355607621b98f48a391cfd62c79cb959af48e`
 - **APK v1.1.0:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.1.0/TeraAI-1.1.0.apk>
@@ -22,16 +24,17 @@ APK Android untuk membuka halaman web **Tera AI**:
 - Tombol back mengikuti riwayat halaman
 - **Mode desktop** lewat menu ⋮: memakai user-agent desktop, viewport 1280px, dan preferensi tersimpan
 - **Tombol menu ⋮ bisa digeser** ke mana saja, posisinya tersimpan, dan semi-transparan saat tidak disentuh
+- **Mode gelap/terang** lewat menu ⋮: tampilan halaman dan aplikasi ikut berubah, preferensi tersimpan
 - Tombol muat ulang halaman
 - Halaman error dan tombol coba lagi
 
 ## Instalasi
 
-1. Unduh `TeraAI-1.2.0.apk` dari halaman release.
+1. Unduh `TeraAI-1.3.0.apk` dari halaman release.
 2. Buka file APK di Android.
 3. Izinkan pemasangan dari sumber tidak dikenal jika diminta.
 
-Minimal Android 7.0 (API 24). Jika sudah memasang v1.1.0 atau v1.0.0, update ke v1.2.0 bisa langsung tanpa uninstall karena ditandatangani dengan kunci yang sama.
+Minimal Android 7.0 (API 24). Jika sudah memasang v1.1.0 atau v1.0.0, update ke v1.3.0 bisa langsung tanpa uninstall karena ditandatangani dengan kunci yang sama.
 
 ## Build dari source
 

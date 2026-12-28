@@ -1,0 +1,154 @@
+html[dir].tera-dark {
+  color-scheme: dark !important;
+  background: #0b1220 !important;
+}
+
+html[dir].tera-dark body {
+  background: #0b1220 !important;
+  color: #e5e7eb !important;
+}
+
+html[dir].tera-dark {
+  --el-bg-color: #141a24;
+  --el-bg-color-page: #0b1220;
+  --el-bg-color-overlay: #1b2430;
+  --el-text-color-primary: #e5e7eb;
+  --el-text-color-regular: #cbd5e1;
+  --el-text-color-secondary: #94a3b8;
+  --el-text-color-placeholder: #64748b;
+  --el-text-color-disabled: #475569;
+  --el-border-color: #334155;
+  --el-border-color-light: #2b3747;
+  --el-border-color-lighter: #243040;
+  --el-border-color-extra-light: #1e293b;
+  --el-fill-color: #1e293b;
+  --el-fill-color-light: #172131;
+  --el-fill-color-lighter: #131c2a;
+  --el-fill-color-extra-light: #101825;
+  --el-fill-color-dark: #263447;
+  --el-fill-color-darker: #2d3c50;
+  --el-fill-color-blank: #141a24;
+  --el-mask-color: rgba(0, 0, 0, 0.8);
+}
+
+html[dir].tera-dark .home-page,
+html[dir].tera-dark .side-bar,
+html[dir].tera-dark .ai-home .login-header {
+  background-color: #0b1220 !important;
+}
+
+html[dir].tera-dark .container,
+html[dir].tera-dark .main,
+html[dir].tera-dark .agent-seo-sections,
+html[dir].tera-dark .review-card,
+html[dir].tera-dark .component-base-modal-index .content,
+html[dir].tera-dark .login-header.header-container,
+html[dir].tera-dark .agent-home .search-toolbar,
+html[dir].tera-dark .chat-history-bar,
+html[dir].tera-dark .chat-history-bar .top-sticky,
+html[dir].tera-dark .feedback-button,
+html[dir].tera-dark .login-change-lang-tag .change-lang-popup {
+  background-color: #141a24 !important;
+  color: #e5e7eb !important;
+}
+
+html[dir].tera-dark .seo-workflow .workflow-step .workflow-media,
+html[dir].tera-dark .seo-reviews .review-card .review-author .review-avatar,
+html[dir].tera-dark .login-change-lang-tag .change-lang-list a {
+  background-color: #1e293b !important;
+}
+
+html[dir].tera-dark .seo-section h2,
+html[dir].tera-dark .seo-workflow .workflow-step .workflow-copy h3,
+html[dir].tera-dark .case-label,
+html[dir].tera-dark .seo-capabilities .capability-item .text-block h3,
+html[dir].tera-dark .seo-why .why-row,
+html[dir].tera-dark .seo-multimodal .multimodal-card h3,
+html[dir].tera-dark .seo-formats .format-card h4,
+html[dir].tera-dark .seo-reviews .review-card .review-text,
+html[dir].tera-dark .seo-reviews .review-card .review-author .review-name,
+html[dir].tera-dark .seo-faq .faq-item .faq-question,
+html[dir].tera-dark .case-container .agent-mode-item .mode-title,
+html[dir].tera-dark .component-base-modal-index .content .header,
+html[dir].tera-dark .component-base-modal-index .content .describe,
+html[dir].tera-dark .component-base-modal-index .content .btns .modal-btn,
+html[dir].tera-dark .login-change-lang-tag .change-lang-title,
+html[dir].tera-dark .login-change-lang-tag .change-lang-list a,
+html[dir].tera-dark .chat-history-bar .add-new-chat-container a,
+html[dir].tera-dark .chat-history-bar .action-container a,
+html[dir].tera-dark .search-input {
+  color: #e5e7eb !important;
+}
+
+html[dir].tera-dark .seo-section p,
+html[dir].tera-dark .seo-workflow .workflow-step .workflow-copy p,
+html[dir].tera-dark .seo-capabilities .capability-item .text-block p,
+html[dir].tera-dark .seo-multimodal .multimodal-card p,
+html[dir].tera-dark .seo-faq .faq-item .faq-answer,
+html[dir].tera-dark .seo-why .why-row .why-row-desc,
+html[dir].tera-dark .seo-reviews .review-card .review-author,
+html[dir].tera-dark .bottom-privacy,
+html[dir].tera-dark .bottom-privacy .privacy-link,
+html[dir].tera-dark .case-refresh-text {
+  color: #94a3b8 !important;
+}
+
+html[dir].tera-dark .agent-continue-btn.disabled {
+  background: #2b3747 !important;
+  color: #94a3b8 !important;
+}
+
+html[dir].tera-dark .review-card,
+html[dir].tera-dark .format-card,
+html[dir].tera-dark .multimodal-card,
+html[dir].tera-dark .faq-item {
+  border-color: #243040 !important;
+}
+
+html[dir].tera-dark .dialog-box,
+html[dir].tera-dark .new-login-card,
+html[dir].tera-dark .login-box {
+  background-color: #141a24 !important;
+  color: #e5e7eb !important;
+}
+
+html[dir].tera-dark .login-method,
+html[dir].tera-dark .all-methods-list-title,
+html[dir].tera-dark .google-btn .text {
+  color: #e5e7eb !important;
+}
+
+html[dir].tera-dark .login-method.active {
+  color: #60a5fa !important;
+}
+
+html[dir].tera-dark .active-block {
+  background-color: #60a5fa !important;
+}
+
+html[dir].tera-dark .google-btn {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+}
+
+html[dir].tera-dark .google-btn .logo,
+html[dir].tera-dark .login-box .logo {
+  background-color: #1e293b !important;
+}
+
+html[dir].tera-dark .login-box a.left,
+html[dir].tera-dark .login-box a.right {
+  color: #94a3b8 !important;
+}
+
+html[dir].tera-dark .login-box .logo .img {
+  filter: invert(1) brightness(1.5) !important;
+}
+
+html[dir].tera-dark .login-header .logo img {
+  filter: invert(1) hue-rotate(180deg) !important;
+}
+
+html[dir].tera-dark .upload-img {
+  filter: invert(1) !important;
+}

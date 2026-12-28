@@ -21,6 +21,7 @@ import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.util.TypedValue;
+import android.view.ContextThemeWrapper;
 import android.view.Gravity;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -52,8 +53,10 @@ import android.widget.Toast;
 
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -70,10 +73,12 @@ public class MainActivity extends Activity {
     private static final String PREF_DESKTOP_MODE = "desktop_mode";
     private static final String PREF_MENU_X = "menu_x";
     private static final String PREF_MENU_Y = "menu_y";
+    private static final String PREF_DARK_MODE = "dark_mode";
     private static final float MENU_IDLE_ALPHA = 0.85f;
     private static final int MENU_MARGIN_DP = 12;
     private static final int MENU_DESKTOP = 1;
     private static final int MENU_RELOAD = 2;
+    private static final int MENU_DARK = 3;
     private static final int REQ_FILE = 1001;
     private static final int REQ_WEB_PERMISSIONS = 1002;
     private static final int REQ_STORAGE = 1003;
@@ -82,6 +87,9 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ProgressBar progressBar;
     private View errorView;
+    private TextView errorTitleView;
+    private TextView errorMessageView;
+    private Button retryButton;
     private FrameLayout rootView;
     private TextView menuButton;
     private ValueCallback<Uri[]> filePathCallback;
@@ -94,8 +102,10 @@ public class MainActivity extends Activity {
     private boolean hasError = false;
     private boolean pageLoading = false;
     private boolean desktopMode = false;
+    private boolean darkMode = false;
     private float menuXFrac = 1f;
     private float menuYFrac = 0f;
+    private String darkModeCss;
 
     private static final class PendingDownload {
         final String url;
@@ -129,33 +139,49 @@ public class MainActivity extends Activity {
     private void configureSystemBars() {
         Window window = getWindow();
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-        window.setStatusBarColor(Color.WHITE);
-        window.setNavigationBarColor(Color.WHITE);
+        int barColor = themeBackground();
+        window.setStatusBarColor(barColor);
+        window.setNavigationBarColor(barColor);
 
         int flags = window.getDecorView().getSystemUiVisibility();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        if (darkMode) {
+            flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            }
+        } else {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            }
         }
         window.getDecorView().setSystemUiVisibility(flags);
+    }
+
+    private int themeBackground() {
+        return darkMode ? getColor(R.color.dark_background) : Color.WHITE;
+    }
+
+    private int themeAccent() {
+        return getColor(darkMode ? R.color.dark_accent : R.color.brand_blue);
     }
 
     private void buildUi() {
         rootView = new FrameLayout(this);
         FrameLayout root = rootView;
-        root.setBackgroundColor(Color.WHITE);
+        root.setBackgroundColor(themeBackground());
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.WHITE);
+        webView.setBackgroundColor(themeBackground());
         root.addView(webView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
 
         progressBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progressBar.setMax(100);
-        progressBar.setProgressTintList(ColorStateList.valueOf(getColor(R.color.brand_blue)));
+        progressBar.setProgressTintList(ColorStateList.valueOf(themeAccent()));
         progressBar.setVisibility(View.GONE);
         FrameLayout.LayoutParams progressParams = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(3));
@@ -167,6 +193,7 @@ public class MainActivity extends Activity {
         root.addView(errorView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
+        styleErrorView();
 
         menuButton = buildMenuButton();
         FrameLayout.LayoutParams menuParams = new FrameLayout.LayoutParams(dp(44), dp(44));
@@ -186,6 +213,7 @@ public class MainActivity extends Activity {
     private void loadPreferences() {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         desktopMode = prefs.getBoolean(PREF_DESKTOP_MODE, false);
+        darkMode = prefs.getBoolean(PREF_DARK_MODE, false);
         menuXFrac = clamp01(prefs.getFloat(PREF_MENU_X, 1f));
         menuYFrac = clamp01(prefs.getFloat(PREF_MENU_Y, 0f));
     }
@@ -220,6 +248,10 @@ public class MainActivity extends Activity {
         if (desktopMode) {
             background.setColor(getColor(R.color.brand_blue));
             button.setTextColor(Color.WHITE);
+        } else if (darkMode) {
+            background.setColor(getColor(R.color.dark_surface));
+            background.setStroke(dp(1), getColor(R.color.dark_border));
+            button.setTextColor(getColor(R.color.dark_text_primary));
         } else {
             background.setColor(Color.argb(235, 255, 255, 255));
             background.setStroke(dp(1), Color.parseColor("#D6E4FA"));
@@ -229,6 +261,9 @@ public class MainActivity extends Activity {
         String label = getString(R.string.menu) + ", " + getString(R.string.menu_drag_hint);
         if (desktopMode) {
             label += " - " + getString(R.string.desktop_mode_on);
+        }
+        if (darkMode) {
+            label += " - " + getString(R.string.dark_mode_on);
         }
         button.setContentDescription(label);
     }
@@ -369,15 +404,24 @@ public class MainActivity extends Activity {
     }
 
     private void showDesktopMenu(View anchor) {
-        PopupMenu popup = new PopupMenu(this, anchor);
+        Context menuContext = new ContextThemeWrapper(this,
+                darkMode ? android.R.style.Theme_Material : android.R.style.Theme_Material_Light);
+        PopupMenu popup = new PopupMenu(menuContext, anchor);
         Menu menu = popup.getMenu();
         MenuItem desktopItem = menu.add(Menu.NONE, MENU_DESKTOP, 0, R.string.desktop_mode);
         desktopItem.setCheckable(true);
         desktopItem.setChecked(desktopMode);
-        menu.add(Menu.NONE, MENU_RELOAD, 1, R.string.reload);
+        MenuItem darkItem = menu.add(Menu.NONE, MENU_DARK, 1, R.string.dark_mode);
+        darkItem.setCheckable(true);
+        darkItem.setChecked(darkMode);
+        menu.add(Menu.NONE, MENU_RELOAD, 2, R.string.reload);
         popup.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == MENU_DESKTOP) {
                 setDesktopMode(!desktopMode);
+                return true;
+            }
+            if (item.getItemId() == MENU_DARK) {
+                setDarkMode(!darkMode);
                 return true;
             }
             if (item.getItemId() == MENU_RELOAD) {
@@ -387,6 +431,57 @@ public class MainActivity extends Activity {
             return false;
         });
         popup.show();
+    }
+
+    private void setDarkMode(boolean enabled) {
+        if (darkMode == enabled) {
+            return;
+        }
+        darkMode = enabled;
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                .edit()
+                .putBoolean(PREF_DARK_MODE, darkMode)
+                .apply();
+        applyTheme();
+        applyDarkModeToPage(webView);
+        toast(darkMode ? R.string.dark_mode_on : R.string.dark_mode_off);
+    }
+
+    private void applyTheme() {
+        int background = themeBackground();
+        if (rootView != null) {
+            rootView.setBackgroundColor(background);
+        }
+        if (webView != null) {
+            webView.setBackgroundColor(background);
+        }
+        if (progressBar != null) {
+            progressBar.setProgressTintList(ColorStateList.valueOf(themeAccent()));
+        }
+        configureSystemBars();
+        styleMenuButton(menuButton);
+        styleErrorView();
+    }
+
+    private void styleErrorView() {
+        if (errorView == null) {
+            return;
+        }
+        errorView.setBackgroundColor(themeBackground());
+        if (errorTitleView != null) {
+            errorTitleView.setTextColor(darkMode
+                    ? getColor(R.color.dark_text_primary)
+                    : getColor(R.color.text_primary));
+        }
+        if (errorMessageView != null) {
+            errorMessageView.setTextColor(darkMode
+                    ? getColor(R.color.dark_text_secondary)
+                    : getColor(R.color.text_secondary));
+        }
+        if (retryButton != null) {
+            retryButton.setBackgroundTintList(ColorStateList.valueOf(themeAccent()));
+            retryButton.setTextColor(darkMode ? getColor(R.color.dark_background) : Color.WHITE);
+        }
     }
 
     private void setDesktopMode(boolean enabled) {
@@ -453,42 +548,87 @@ public class MainActivity extends Activity {
         view.evaluateJavascript(js, null);
     }
 
+    private String getDarkModeCss() {
+        if (darkModeCss != null) {
+            return darkModeCss;
+        }
+        try (InputStream input = getResources().openRawResource(R.raw.tera_dark)) {
+            ByteArrayOutputStream output = new ByteArrayOutputStream();
+            byte[] buffer = new byte[4096];
+            int read;
+            while ((read = input.read(buffer)) != -1) {
+                output.write(buffer, 0, read);
+            }
+            darkModeCss = output.toString("UTF-8");
+        } catch (Exception e) {
+            darkModeCss = "";
+        }
+        return darkModeCss;
+    }
+
+    private void applyDarkModeToPage(WebView view) {
+        if (view == null) {
+            return;
+        }
+        String js;
+        if (darkMode) {
+            js = "(function(){"
+                    + "var id='tera-ai-dark-style';"
+                    + "var s=document.getElementById(id);"
+                    + "if(!s){s=document.createElement('style');s.id=id;(document.head||document.documentElement).appendChild(s);}"
+                    + "s.textContent=" + JSONObject.quote(getDarkModeCss()) + ";"
+                    + "document.documentElement.classList.add('tera-dark');"
+                    + "})();";
+        } else {
+            js = "(function(){"
+                    + "document.documentElement.classList.remove('tera-dark');"
+                    + "var s=document.getElementById('tera-ai-dark-style');"
+                    + "if(s&&s.parentNode){s.parentNode.removeChild(s);}"
+                    + "})();";
+        }
+        view.evaluateJavascript(js, null);
+    }
+
     private View buildErrorView() {
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setGravity(Gravity.CENTER);
         layout.setPadding(dp(32), dp(32), dp(32), dp(32));
-        layout.setBackgroundColor(Color.WHITE);
+        layout.setBackgroundColor(themeBackground());
         layout.setClickable(true);
 
-        TextView title = new TextView(this);
-        title.setText(R.string.error_title);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f);
-        title.setTextColor(getColor(R.color.text_primary));
-        title.setGravity(Gravity.CENTER);
-        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        layout.addView(title, new LinearLayout.LayoutParams(
+        errorTitleView = new TextView(this);
+        errorTitleView.setText(R.string.error_title);
+        errorTitleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f);
+        errorTitleView.setTextColor(darkMode
+                ? getColor(R.color.dark_text_primary)
+                : getColor(R.color.text_primary));
+        errorTitleView.setGravity(Gravity.CENTER);
+        errorTitleView.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        layout.addView(errorTitleView, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        TextView message = new TextView(this);
-        message.setText(R.string.error_message);
-        message.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
-        message.setTextColor(getColor(R.color.text_secondary));
-        message.setGravity(Gravity.CENTER);
+        errorMessageView = new TextView(this);
+        errorMessageView.setText(R.string.error_message);
+        errorMessageView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+        errorMessageView.setTextColor(darkMode
+                ? getColor(R.color.dark_text_secondary)
+                : getColor(R.color.text_secondary));
+        errorMessageView.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams messageParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         messageParams.topMargin = dp(10);
-        layout.addView(message, messageParams);
+        layout.addView(errorMessageView, messageParams);
 
-        Button retry = new Button(this);
-        retry.setText(R.string.retry);
-        retry.setAllCaps(false);
-        retry.setTextColor(Color.WHITE);
-        retry.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
-        retry.setBackgroundTintList(ColorStateList.valueOf(getColor(R.color.brand_blue)));
-        retry.setOnClickListener(v -> {
+        retryButton = new Button(this);
+        retryButton.setText(R.string.retry);
+        retryButton.setAllCaps(false);
+        retryButton.setTextColor(darkMode ? getColor(R.color.dark_background) : Color.WHITE);
+        retryButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+        retryButton.setBackgroundTintList(ColorStateList.valueOf(themeAccent()));
+        retryButton.setOnClickListener(v -> {
             hideError();
             String target = (lastUrl == null || lastUrl.trim().isEmpty()) ? START_URL : lastUrl;
             webView.loadUrl(target);
@@ -497,7 +637,7 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         buttonParams.topMargin = dp(22);
-        layout.addView(retry, buttonParams);
+        layout.addView(retryButton, buttonParams);
 
         return layout;
     }
@@ -581,6 +721,7 @@ public class MainActivity extends Activity {
             if (desktopMode) {
                 applyDesktopViewport(view);
             }
+            applyDarkModeToPage(view);
             CookieManager.getInstance().flush();
         }
 
