@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tera AI</string>
+    <string name="error_title">Tidak dapat terhubung</string>
+    <string name="error_message">Periksa koneksi internetmu, lalu coba lagi.</string>
+    <string name="retry">Coba lagi</string>
+    <string name="file_chooser_title">Pilih file</string>
+    <string name="download_started">Mengunduh…</string>
+    <string name="download_failed">Gagal mengunduh file.</string>
+    <string name="download_saved">File disimpan ke Downloads.</string>
+    <string name="storage_needed">Izin penyimpanan diperlukan untuk mengunduh.</string>
+    <string name="no_app">Tidak ada aplikasi untuk membuka tautan ini.</string>
+    <string name="permission_denied">Izin kamera atau mikrofon ditolak.</string>
+    <string name="blob_unsupported">Perangkat ini belum mendukung unduhan file ini.</string>
+    <string name="menu">Menu</string>
+    <string name="desktop_mode">Mode desktop</string>
+    <string name="desktop_mode_on">Mode desktop aktif</string>
+    <string name="desktop_mode_off">Mode desktop nonaktif</string>
+    <string name="reload">Muat ulang</string>
+</resources>

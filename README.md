@@ -9,6 +9,7 @@ APK Android untuk membuka halaman web **Tera AI**:
 - **APK v1.1.0:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.1.0/TeraAI-1.1.0.apk>
 - **SHA-256:** `f989722b3967d45d17ef5160248625d589506c206111c763262e9124d2e98753`
 - **APK v1.0.0:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.0.0/TeraAI-1.0.0.apk>
+- **Source code:** <https://github.com/bangbung2/Tera-Ai/tree/main/app/src/main>
 
 ## Fitur
 
@@ -29,6 +30,26 @@ APK Android untuk membuka halaman web **Tera AI**:
 3. Izinkan pemasangan dari sumber tidak dikenal jika diminta.
 
 Minimal Android 7.0 (API 24). Jika sudah memasang v1.0.0, update ke v1.1.0 bisa langsung tanpa uninstall karena ditandatangani dengan kunci yang sama.
+
+
+## Build dari source
+
+Source code lengkap ada di repo ini:
+
+- `app/src/main/java/com/terabox/ai/agent/MainActivity.java`
+- `app/src/main/AndroidManifest.xml`
+- `app/src/main/res/`
+
+Prasyarat: JDK 17, Android SDK Platform 34, dan Build-Tools 34.0.0.
+
+```bash
+./gradlew assembleDebug
+```
+
+APK debug akan tersimpan di `app/build/outputs/apk/debug/app-debug.apk`.
+
+Untuk build release, gunakan Android Studio atau tambahkan signing config sendiri.
+Jangan pernah commit file keystore atau password ke repo.
 
 ## Catatan
 

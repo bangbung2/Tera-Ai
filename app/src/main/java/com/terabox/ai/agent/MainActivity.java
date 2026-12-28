@@ -1,0 +1,921 @@
+package com.terabox.ai.agent;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.DownloadManager;
+import android.content.ActivityNotFoundException;
+import android.content.ContentValues;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.Typeface;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
+import android.webkit.CookieManager;
+import android.webkit.GeolocationPermissions;
+import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
+import android.webkit.URLUtil;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.PopupMenu;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+public class MainActivity extends Activity {
+
+    private static final String START_URL = "https://www.terabox.com/ai/agent/indonesian";
+    private static final String DESKTOP_USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) "
+            + "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+    private static final String PREFS_NAME = "tera_ai_prefs";
+    private static final String PREF_DESKTOP_MODE = "desktop_mode";
+    private static final int MENU_DESKTOP = 1;
+    private static final int MENU_RELOAD = 2;
+    private static final int REQ_FILE = 1001;
+    private static final int REQ_WEB_PERMISSIONS = 1002;
+    private static final int REQ_STORAGE = 1003;
+    private static final long MAX_BLOB_BYTES = 100L * 1024L * 1024L;
+
+    private WebView webView;
+    private ProgressBar progressBar;
+    private View errorView;
+    private TextView menuButton;
+    private ValueCallback<Uri[]> filePathCallback;
+    private PermissionRequest pendingPermissionRequest;
+    private PendingDownload pendingDownload;
+
+    private volatile String lastHost = "";
+    private volatile String lastUrl = START_URL;
+    private String mobileUserAgent = "";
+    private boolean hasError = false;
+    private boolean pageLoading = false;
+    private boolean desktopMode = false;
+
+    private static final class PendingDownload {
+        final String url;
+        final String userAgent;
+        final String contentDisposition;
+        final String mimeType;
+
+        PendingDownload(String url, String userAgent, String contentDisposition, String mimeType) {
+            this.url = url;
+            this.userAgent = userAgent;
+            this.contentDisposition = contentDisposition;
+            this.mimeType = mimeType;
+        }
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        loadDesktopMode();
+        configureSystemBars();
+        buildUi();
+        configureWebView();
+
+        if (savedInstanceState != null && webView.restoreState(savedInstanceState) != null) {
+            // Restored the previous page and history.
+        } else {
+            webView.loadUrl(START_URL);
+        }
+    }
+
+    private void configureSystemBars() {
+        Window window = getWindow();
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        window.setStatusBarColor(Color.WHITE);
+        window.setNavigationBarColor(Color.WHITE);
+
+        int flags = window.getDecorView().getSystemUiVisibility();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        }
+        window.getDecorView().setSystemUiVisibility(flags);
+    }
+
+    private void buildUi() {
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.WHITE);
+
+        webView = new WebView(this);
+        webView.setBackgroundColor(Color.WHITE);
+        root.addView(webView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+
+        progressBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        progressBar.setMax(100);
+        progressBar.setProgressTintList(ColorStateList.valueOf(getColor(R.color.brand_blue)));
+        progressBar.setVisibility(View.GONE);
+        FrameLayout.LayoutParams progressParams = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(3));
+        progressParams.gravity = Gravity.TOP;
+        root.addView(progressBar, progressParams);
+
+        errorView = buildErrorView();
+        errorView.setVisibility(View.GONE);
+        root.addView(errorView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+
+        menuButton = buildMenuButton();
+        FrameLayout.LayoutParams menuParams = new FrameLayout.LayoutParams(dp(44), dp(44));
+        menuParams.gravity = Gravity.TOP | Gravity.END;
+        menuParams.setMargins(0, dp(12), dp(12), 0);
+        root.addView(menuButton, menuParams);
+
+        setContentView(root);
+    }
+
+    private void loadDesktopMode() {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        desktopMode = prefs.getBoolean(PREF_DESKTOP_MODE, false);
+    }
+
+    private TextView buildMenuButton() {
+        TextView button = new TextView(this);
+        button.setText("\u22ee");
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f);
+        button.setGravity(Gravity.CENTER);
+        button.setIncludeFontPadding(false);
+        button.setPadding(0, 0, 0, dp(3));
+        button.setClickable(true);
+        button.setFocusable(true);
+        button.setElevation(dp(6));
+        button.setOnClickListener(this::showDesktopMenu);
+        styleMenuButton(button);
+        return button;
+    }
+
+    private void styleMenuButton(TextView button) {
+        if (button == null) {
+            return;
+        }
+        GradientDrawable background = new GradientDrawable();
+        background.setShape(GradientDrawable.OVAL);
+        if (desktopMode) {
+            background.setColor(getColor(R.color.brand_blue));
+            button.setTextColor(Color.WHITE);
+        } else {
+            background.setColor(Color.argb(235, 255, 255, 255));
+            background.setStroke(dp(1), Color.parseColor("#D6E4FA"));
+            button.setTextColor(getColor(R.color.brand_blue));
+        }
+        button.setBackground(background);
+        String label = getString(R.string.menu);
+        if (desktopMode) {
+            label += " - " + getString(R.string.desktop_mode_on);
+        }
+        button.setContentDescription(label);
+    }
+
+    private void showDesktopMenu(View anchor) {
+        PopupMenu popup = new PopupMenu(this, anchor);
+        Menu menu = popup.getMenu();
+        MenuItem desktopItem = menu.add(Menu.NONE, MENU_DESKTOP, 0, R.string.desktop_mode);
+        desktopItem.setCheckable(true);
+        desktopItem.setChecked(desktopMode);
+        menu.add(Menu.NONE, MENU_RELOAD, 1, R.string.reload);
+        popup.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == MENU_DESKTOP) {
+                setDesktopMode(!desktopMode);
+                return true;
+            }
+            if (item.getItemId() == MENU_RELOAD) {
+                reloadCurrentPage();
+                return true;
+            }
+            return false;
+        });
+        popup.show();
+    }
+
+    private void setDesktopMode(boolean enabled) {
+        if (desktopMode == enabled) {
+            return;
+        }
+        desktopMode = enabled;
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                .edit()
+                .putBoolean(PREF_DESKTOP_MODE, desktopMode)
+                .apply();
+        applyDesktopWebSettings();
+        styleMenuButton(menuButton);
+        toast(desktopMode ? R.string.desktop_mode_on : R.string.desktop_mode_off);
+        reloadCurrentPage();
+    }
+
+    private void reloadCurrentPage() {
+        if (webView == null) {
+            return;
+        }
+        String target = webView.getUrl();
+        if (target == null || target.trim().isEmpty() || target.startsWith("about:")) {
+            target = (lastUrl == null || lastUrl.trim().isEmpty()) ? START_URL : lastUrl;
+        }
+        webView.loadUrl(target);
+    }
+
+    private void applyDesktopWebSettings() {
+        if (webView == null) {
+            return;
+        }
+        WebSettings settings = webView.getSettings();
+        if (mobileUserAgent == null || mobileUserAgent.isEmpty()) {
+            String current = settings.getUserAgentString();
+            if (current == null) {
+                current = "";
+            }
+            if (!current.contains("TeraAIWebApp/1.0")) {
+                current += " TeraAIWebApp/1.0";
+            }
+            mobileUserAgent = current;
+        }
+        settings.setUserAgentString(desktopMode ? DESKTOP_USER_AGENT : mobileUserAgent);
+        settings.setUseWideViewPort(true);
+        settings.setLoadWithOverviewMode(true);
+        settings.setSupportZoom(true);
+        settings.setBuiltInZoomControls(true);
+        settings.setDisplayZoomControls(false);
+    }
+
+    private void applyDesktopViewport(WebView view) {
+        if (view == null || !desktopMode) {
+            return;
+        }
+        String js = "(function(){"
+                + "var m=document.querySelector('meta[name=\"viewport\"]');"
+                + "if(!m){m=document.createElement('meta');m.setAttribute('name','viewport');document.head.appendChild(m);}"
+                + "m.setAttribute('content','width=1280, initial-scale=1, maximum-scale=5, user-scalable=yes');"
+                + "document.documentElement.style.setProperty('min-width','1280px','important');"
+                + "if(document.body){document.body.style.setProperty('min-width','1280px','important');}"
+                + "window.dispatchEvent(new Event('resize'));"
+                + "})();";
+        view.evaluateJavascript(js, null);
+    }
+
+    private View buildErrorView() {
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setGravity(Gravity.CENTER);
+        layout.setPadding(dp(32), dp(32), dp(32), dp(32));
+        layout.setBackgroundColor(Color.WHITE);
+        layout.setClickable(true);
+
+        TextView title = new TextView(this);
+        title.setText(R.string.error_title);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f);
+        title.setTextColor(getColor(R.color.text_primary));
+        title.setGravity(Gravity.CENTER);
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        layout.addView(title, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView message = new TextView(this);
+        message.setText(R.string.error_message);
+        message.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+        message.setTextColor(getColor(R.color.text_secondary));
+        message.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams messageParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        messageParams.topMargin = dp(10);
+        layout.addView(message, messageParams);
+
+        Button retry = new Button(this);
+        retry.setText(R.string.retry);
+        retry.setAllCaps(false);
+        retry.setTextColor(Color.WHITE);
+        retry.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+        retry.setBackgroundTintList(ColorStateList.valueOf(getColor(R.color.brand_blue)));
+        retry.setOnClickListener(v -> {
+            hideError();
+            String target = (lastUrl == null || lastUrl.trim().isEmpty()) ? START_URL : lastUrl;
+            webView.loadUrl(target);
+        });
+        LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        buttonParams.topMargin = dp(22);
+        layout.addView(retry, buttonParams);
+
+        return layout;
+    }
+
+    private void configureWebView() {
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(true);
+        settings.setSupportMultipleWindows(false);
+        settings.setLoadsImagesAutomatically(true);
+        settings.setLoadWithOverviewMode(true);
+        settings.setUseWideViewPort(true);
+        settings.setSupportZoom(true);
+        settings.setBuiltInZoomControls(true);
+        settings.setDisplayZoomControls(false);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(true);
+        settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+        mobileUserAgent = settings.getUserAgentString() + " TeraAIWebApp/1.0";
+        applyDesktopWebSettings();
+
+        CookieManager cookies = CookieManager.getInstance();
+        cookies.setAcceptCookie(true);
+        cookies.setAcceptThirdPartyCookies(webView, true);
+
+        webView.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+        webView.addJavascriptInterface(new BlobBridge(), "TeraAIDownload");
+        webView.setWebViewClient(new TeraWebViewClient());
+        webView.setWebChromeClient(new TeraWebChromeClient());
+        webView.setDownloadListener((url, userAgent, contentDisposition, mimetype, contentLength) ->
+                handleDownload(url, userAgent, contentDisposition, mimetype));
+    }
+
+    private final class TeraWebViewClient extends WebViewClient {
+
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            Uri uri = request.getUrl();
+            if (uri == null) {
+                return false;
+            }
+            String scheme = uri.getScheme();
+            scheme = scheme == null ? "" : scheme.toLowerCase(Locale.US);
+            if ("http".equals(scheme) || "https".equals(scheme)
+                    || "about".equals(scheme) || "blob".equals(scheme)
+                    || "data".equals(scheme)) {
+                return false;
+            }
+            openExternal(uri);
+            return true;
+        }
+
+        @Override
+        public void onPageStarted(WebView view, String url, Bitmap favicon) {
+            pageLoading = true;
+            hasError = false;
+            progressBar.setVisibility(View.VISIBLE);
+            progressBar.setProgress(0);
+            hideError();
+            if (url != null) {
+                lastUrl = url;
+                try {
+                    String host = Uri.parse(url).getHost();
+                    lastHost = host == null ? "" : host.toLowerCase(Locale.US);
+                } catch (Exception ignored) {
+                    lastHost = "";
+                }
+            }
+        }
+
+        @Override
+        public void onPageFinished(WebView view, String url) {
+            pageLoading = false;
+            if (!hasError) {
+                progressBar.setVisibility(View.GONE);
+                hideError();
+            }
+            if (desktopMode) {
+                applyDesktopViewport(view);
+            }
+            CookieManager.getInstance().flush();
+        }
+
+        @Override
+        public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+            if (request != null && request.isForMainFrame()) {
+                showError();
+            }
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
+            if (failingUrl != null && failingUrl.equals(view.getUrl())) {
+                showError();
+            }
+        }
+    }
+
+    private final class TeraWebChromeClient extends WebChromeClient {
+
+        @Override
+        public void onProgressChanged(WebView view, int newProgress) {
+            progressBar.setProgress(newProgress);
+            if (newProgress >= 100 && !pageLoading) {
+                progressBar.setVisibility(View.GONE);
+            } else if (newProgress < 100) {
+                progressBar.setVisibility(View.VISIBLE);
+            }
+        }
+
+        @Override
+        public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
+                                         FileChooserParams params) {
+            if (filePathCallback != null) {
+                filePathCallback.onReceiveValue(null);
+                filePathCallback = null;
+            }
+            filePathCallback = callback;
+
+            Intent intent = null;
+            try {
+                intent = params.createIntent();
+            } catch (Exception ignored) {
+                // Fall back to a generic document picker below.
+            }
+            if (intent == null) {
+                intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("*/*");
+            }
+
+            try {
+                startActivityForResult(
+                        Intent.createChooser(intent, getString(R.string.file_chooser_title)),
+                        REQ_FILE);
+            } catch (ActivityNotFoundException e) {
+                filePathCallback = null;
+                callback.onReceiveValue(null);
+                toast(R.string.no_app);
+                return false;
+            }
+            return true;
+        }
+
+        @Override
+        public void onPermissionRequest(PermissionRequest request) {
+            handleWebPermissionRequest(request);
+        }
+
+        @Override
+        public void onPermissionRequestCanceled(PermissionRequest request) {
+            if (pendingPermissionRequest == request) {
+                pendingPermissionRequest = null;
+            }
+        }
+
+        @Override
+        public void onGeolocationPermissionsShowPrompt(String origin,
+                                                       GeolocationPermissions.Callback callback) {
+            callback.invoke(origin, false, false);
+        }
+    }
+
+    private void handleWebPermissionRequest(PermissionRequest request) {
+        if (pendingPermissionRequest != null) {
+            pendingPermissionRequest.deny();
+            pendingPermissionRequest = null;
+        }
+
+        List<String> missing = new ArrayList<>();
+        for (String resource : request.getResources()) {
+            if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) {
+                if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED
+                        && !missing.contains(Manifest.permission.CAMERA)) {
+                    missing.add(Manifest.permission.CAMERA);
+                }
+            } else if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) {
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
+                        && !missing.contains(Manifest.permission.RECORD_AUDIO)) {
+                    missing.add(Manifest.permission.RECORD_AUDIO);
+                }
+            }
+        }
+
+        if (missing.isEmpty()) {
+            request.grant(request.getResources());
+            return;
+        }
+
+        pendingPermissionRequest = request;
+        requestPermissions(missing.toArray(new String[0]), REQ_WEB_PERMISSIONS);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+
+        if (requestCode == REQ_WEB_PERMISSIONS && pendingPermissionRequest != null) {
+            boolean allGranted = permissions.length > 0;
+            for (String permission : permissions) {
+                if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+                    allGranted = false;
+                    break;
+                }
+            }
+            if (allGranted) {
+                pendingPermissionRequest.grant(pendingPermissionRequest.getResources());
+            } else {
+                pendingPermissionRequest.deny();
+                toast(R.string.permission_denied);
+            }
+            pendingPermissionRequest = null;
+            return;
+        }
+
+        if (requestCode == REQ_STORAGE && pendingDownload != null) {
+            PendingDownload download = pendingDownload;
+            pendingDownload = null;
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+                    && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                    == PackageManager.PERMISSION_GRANTED) {
+                startHttpDownload(download.url, download.userAgent,
+                        download.contentDisposition, download.mimeType);
+            } else {
+                toast(R.string.storage_needed);
+            }
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQ_FILE) {
+            if (filePathCallback == null) {
+                super.onActivityResult(requestCode, resultCode, data);
+                return;
+            }
+            Uri[] results = null;
+            try {
+                results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+            } catch (Exception ignored) {
+                results = null;
+            }
+            filePathCallback.onReceiveValue(results);
+            filePathCallback = null;
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    private void handleDownload(String url, String userAgent, String contentDisposition, String mimeType) {
+        if (url == null || url.trim().isEmpty()) {
+            return;
+        }
+        if (url.startsWith("data:")) {
+            new BlobBridge().save(url, mimeType);
+            return;
+        }
+        if (url.startsWith("blob:")) {
+            downloadBlob(url, mimeType);
+            return;
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+                && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                != PackageManager.PERMISSION_GRANTED) {
+            pendingDownload = new PendingDownload(url, userAgent, contentDisposition, mimeType);
+            requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQ_STORAGE);
+            return;
+        }
+        startHttpDownload(url, userAgent, contentDisposition, mimeType);
+    }
+
+    private void startHttpDownload(String url, String userAgent, String contentDisposition, String mimeType) {
+        try {
+            String filename = URLUtil.guessFileName(url, contentDisposition, mimeType);
+            if (filename == null || filename.trim().isEmpty()) {
+                filename = "TeraAI-download";
+            }
+            filename = filename.replaceAll("[\\\\/:*?\"<>|]", "_");
+
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+            if (mimeType != null && !mimeType.isEmpty()) {
+                request.setMimeType(mimeType);
+            }
+            if (userAgent != null && !userAgent.isEmpty()) {
+                request.addRequestHeader("User-Agent", userAgent);
+            }
+            String cookie = CookieManager.getInstance().getCookie(url);
+            if (cookie != null && !cookie.isEmpty()) {
+                request.addRequestHeader("Cookie", cookie);
+            }
+            if (webView != null && webView.getUrl() != null) {
+                request.addRequestHeader("Referer", webView.getUrl());
+            }
+            request.setTitle(filename);
+            request.setDescription(getString(R.string.app_name));
+            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, filename);
+
+            DownloadManager manager = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+            if (manager == null) {
+                toast(R.string.download_failed);
+                return;
+            }
+            manager.enqueue(request);
+            toast(getString(R.string.download_started) + " " + filename);
+        } catch (Exception e) {
+            toast(R.string.download_failed);
+        }
+    }
+
+    private void downloadBlob(String url, String mimeType) {
+        String js = "(function(){try{fetch(" + JSONObject.quote(url)
+                + ").then(function(r){return r.blob();}).then(function(b){var fr=new FileReader();"
+                + "fr.onload=function(){TeraAIDownload.save(fr.result,b.type||"
+                + JSONObject.quote(mimeType == null ? "" : mimeType)
+                + ");};fr.readAsDataURL(b);}).catch(function(e){TeraAIDownload.fail(String(e));});}"
+                + "catch(e){TeraAIDownload.fail(String(e));}})();";
+        if (webView != null) {
+            webView.evaluateJavascript(js, null);
+        }
+    }
+
+    private final class BlobBridge {
+
+        @JavascriptInterface
+        public void save(String dataUrl, String mimeType) {
+            saveDataUrl(dataUrl, mimeType);
+        }
+
+        @JavascriptInterface
+        public void fail(String message) {
+            postToast(getString(R.string.download_failed));
+        }
+    }
+
+    private void saveDataUrl(String dataUrl, String mimeType) {
+        if (!isTrustedHost(lastHost)) {
+            postToast(getString(R.string.download_failed));
+            return;
+        }
+        if (dataUrl == null || !dataUrl.startsWith("data:")) {
+            postToast(getString(R.string.download_failed));
+            return;
+        }
+
+        int comma = dataUrl.indexOf(',');
+        if (comma < 0) {
+            postToast(getString(R.string.download_failed));
+            return;
+        }
+        String meta = dataUrl.substring(5, comma);
+        if (!meta.toLowerCase(Locale.US).contains(";base64")) {
+            postToast(getString(R.string.download_failed));
+            return;
+        }
+        String headerMime = meta.split(";")[0].trim();
+        String actualMime = headerMime;
+        if (actualMime.isEmpty() || "application/octet-stream".equalsIgnoreCase(actualMime)) {
+            if (mimeType != null && !mimeType.isEmpty()) {
+                actualMime = mimeType;
+            }
+        }
+        if (actualMime.isEmpty()) {
+            actualMime = "application/octet-stream";
+        }
+
+        byte[] bytes;
+        try {
+            bytes = Base64.decode(dataUrl.substring(comma + 1), Base64.DEFAULT);
+        } catch (Exception e) {
+            postToast(getString(R.string.download_failed));
+            return;
+        }
+        if (bytes.length == 0 || bytes.length > MAX_BLOB_BYTES) {
+            postToast(getString(R.string.download_failed));
+            return;
+        }
+
+        String extension = extensionForMime(actualMime);
+        String filename = "TeraAI-" + new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date())
+                + "." + extension;
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ContentValues values = new ContentValues();
+            values.put(MediaStore.Downloads.DISPLAY_NAME, filename);
+            values.put(MediaStore.Downloads.MIME_TYPE, actualMime);
+            values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+            values.put(MediaStore.Downloads.IS_PENDING, 1);
+
+            Uri uri;
+            try {
+                uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+            } catch (Exception e) {
+                postToast(getString(R.string.download_failed));
+                return;
+            }
+            if (uri == null) {
+                postToast(getString(R.string.download_failed));
+                return;
+            }
+            try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                if (out == null) {
+                    throw new IllegalStateException("No output stream");
+                }
+                out.write(bytes);
+            } catch (Exception e) {
+                try {
+                    getContentResolver().delete(uri, null, null);
+                } catch (Exception ignored) {
+                }
+                postToast(getString(R.string.download_failed));
+                return;
+            }
+            values.clear();
+            values.put(MediaStore.Downloads.IS_PENDING, 0);
+            try {
+                getContentResolver().update(uri, values, null, null);
+            } catch (Exception ignored) {
+            }
+            postToast(getString(R.string.download_saved));
+            return;
+        }
+
+        File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+        if (dir == null) {
+            dir = new File(getFilesDir(), "downloads");
+        }
+        if (!dir.exists() && !dir.mkdirs()) {
+            postToast(getString(R.string.download_failed));
+            return;
+        }
+        File file = new File(dir, filename);
+        try (FileOutputStream out = new FileOutputStream(file)) {
+            out.write(bytes);
+            postToast("Tersimpan di " + file.getAbsolutePath());
+        } catch (Exception e) {
+            postToast(getString(R.string.download_failed));
+        }
+    }
+
+    private boolean isTrustedHost(String host) {
+        if (host == null) {
+            return false;
+        }
+        String h = host.toLowerCase(Locale.US);
+        return "terabox.com".equals(h) || h.endsWith(".terabox.com")
+                || "teraboxcdn.com".equals(h) || h.endsWith(".teraboxcdn.com");
+    }
+
+    private String extensionForMime(String mime) {
+        String lower = mime == null ? "" : mime.toLowerCase(Locale.US);
+        if (lower.contains("pdf")) return "pdf";
+        if (lower.contains("png")) return "png";
+        if (lower.contains("jpeg") || lower.contains("jpg")) return "jpg";
+        if (lower.contains("webp")) return "webp";
+        if (lower.contains("gif")) return "gif";
+        if (lower.contains("svg")) return "svg";
+        if (lower.contains("markdown")) return "md";
+        if (lower.contains("plain")) return "txt";
+        if (lower.contains("presentationml") || lower.contains("powerpoint")) return "pptx";
+        if (lower.contains("wordprocessingml") || lower.contains("msword")) return "docx";
+        if (lower.contains("spreadsheetml") || lower.contains("excel")) return "xlsx";
+        if (lower.contains("zip")) return "zip";
+        if (lower.contains("mp4")) return "mp4";
+        if (lower.contains("mpeg")) return "mp3";
+        if (lower.contains("wav")) return "wav";
+        if (lower.contains("json")) return "json";
+        if (lower.contains("csv")) return "csv";
+        return "bin";
+    }
+
+    private void openExternal(Uri uri) {
+        try {
+            Intent intent;
+            if ("intent".equalsIgnoreCase(uri.getScheme())) {
+                intent = Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME);
+                intent.setComponent(null);
+                intent.setSelector(null);
+                if (intent.getAction() == null) {
+                    intent.setAction(Intent.ACTION_VIEW);
+                }
+                if (!Intent.ACTION_VIEW.equals(intent.getAction())) {
+                    toast(R.string.no_app);
+                    return;
+                }
+            } else {
+                intent = new Intent(Intent.ACTION_VIEW, uri);
+            }
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (Exception e) {
+            toast(R.string.no_app);
+        }
+    }
+
+    private void showError() {
+        hasError = true;
+        pageLoading = false;
+        progressBar.setVisibility(View.GONE);
+        if (errorView != null) {
+            errorView.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void hideError() {
+        hasError = false;
+        if (errorView != null) {
+            errorView.setVisibility(View.GONE);
+        }
+    }
+
+    private void toast(int resId) {
+        Toast.makeText(this, resId, Toast.LENGTH_SHORT).show();
+    }
+
+    private void toast(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+    }
+
+    private void postToast(String message) {
+        runOnUiThread(() -> Toast.makeText(this, message, Toast.LENGTH_SHORT).show());
+    }
+
+    private int dp(int value) {
+        return (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, value, getResources().getDisplayMetrics());
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        if (webView != null) {
+            webView.saveState(outState);
+        }
+        super.onSaveInstanceState(outState);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null) {
+            webView.onResume();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        if (webView != null) {
+            webView.onPause();
+        }
+        CookieManager.getInstance().flush();
+        super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (webView != null) {
+            webView.stopLoading();
+            webView.setWebChromeClient(null);
+            webView.setWebViewClient(null);
+            webView.loadUrl("about:blank");
+            webView.removeAllViews();
+            webView.destroy();
+            webView = null;
+        }
+        super.onDestroy();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
+    }
+}
