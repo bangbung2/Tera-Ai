@@ -713,3 +713,54 @@ html.tera-mobile.tera-phone[dir] .agent-history:has(.agent-result.right-side-mod
 html.tera-mobile.tera-phone[dir] .agent-history:has(.agent-result.full-screen-mode) .agent-layout {
   visibility: visible !important;
 }
+
+/* ===== Show the side result panel only when the user asks for it ===== */
+html.tera-mobile.tera-phone[dir].tera-result-open .agent-history .agent-result.right-side-mode,
+html.tera-mobile.tera-phone[dir].tera-result-open .agent-history .agent-result.full-screen-mode {
+  display: block !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+html.tera-mobile.tera-phone[dir].tera-result-open .agent-history:has(.agent-result.right-side-mode) .agent-layout,
+html.tera-mobile.tera-phone[dir].tera-result-open .agent-history:has(.agent-result.full-screen-mode) .agent-layout {
+  visibility: hidden !important;
+}
+
+html.tera-mobile[dir] .tera-result-fab {
+  position: fixed !important;
+  z-index: 2147483640 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 40px !important;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #226df6 !important;
+  color: #ffffff !important;
+  font: 600 14px/1 -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28) !important;
+  cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+html.tera-mobile[dir] .tera-result-fab[hidden] {
+  display: none !important;
+}
+
+html.tera-mobile[dir] #tera-result-reopen {
+  top: 12px !important;
+  left: 12px !important;
+}
+
+html.tera-mobile[dir] #tera-result-close {
+  left: 12px !important;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+html.tera-mobile[dir].tera-dark .tera-result-fab {
+  background: #3b82f6 !important;
+  color: #ffffff !important;
+}
+

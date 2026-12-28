@@ -35,6 +35,11 @@
 
   if (desktop) {
     root.classList.remove('tera-phone');
+    root.classList.remove('tera-result-open');
+    var oldReopen = document.getElementById('tera-result-reopen');
+    var oldClose = document.getElementById('tera-result-close');
+    if (oldReopen) oldReopen.hidden = true;
+    if (oldClose) oldClose.hidden = true;
     var readerOpen = null;
 
     function syncDesktop() {
@@ -82,15 +87,97 @@
   }
 
   root.classList.add('tera-mobile');
-  // Phone mode must never auto-open the web's side result panel.
+  // Phone mode must never auto-open the web's side result panel. The user
+  // can open it on demand with the "Lihat file" button and close it again.
   root.classList.add('tera-phone');
   syncChat();
+
+  var reopenButton = null;
+  var closeButton = null;
+  var lastResultPanel = null;
+  var resultOpenByUser = false;
+
+  function getResultPanel() {
+    return document.querySelector('.agent-history .agent-result:not(.hidden-mode)');
+  }
+
+  function ensureResultButtons() {
+    var container = body || root;
+    if (!reopenButton) {
+      reopenButton = document.createElement('button');
+      reopenButton.id = 'tera-result-reopen';
+      reopenButton.type = 'button';
+      reopenButton.className = 'tera-result-fab';
+      reopenButton.textContent = 'Lihat file';
+      reopenButton.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!getResultPanel()) return;
+        resultOpenByUser = true;
+        root.classList.add('tera-result-open');
+        syncResultUi();
+      });
+      container.appendChild(reopenButton);
+    }
+    if (!closeButton) {
+      closeButton = document.createElement('button');
+      closeButton.id = 'tera-result-close';
+      closeButton.type = 'button';
+      closeButton.className = 'tera-result-fab';
+      closeButton.textContent = 'Tutup';
+      closeButton.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        resultOpenByUser = false;
+        root.classList.remove('tera-result-open');
+        syncResultUi();
+      });
+      container.appendChild(closeButton);
+    }
+  }
+
+  function syncResultUi() {
+    var panel = getResultPanel();
+    if (!panel) {
+      lastResultPanel = null;
+      resultOpenByUser = false;
+      root.classList.remove('tera-result-open');
+      if (reopenButton) reopenButton.hidden = true;
+      if (closeButton) closeButton.hidden = true;
+      return;
+    }
+    if (panel !== lastResultPanel) {
+      lastResultPanel = panel;
+      resultOpenByUser = false;
+      root.classList.remove('tera-result-open');
+    }
+    ensureResultButtons();
+    if (reopenButton) reopenButton.hidden = resultOpenByUser;
+    if (closeButton) closeButton.hidden = !resultOpenByUser;
+  }
+
+  syncResultUi();
   try {
     if (window.__teraMobileObserver) {
       window.__teraMobileObserver.disconnect();
     }
-    var obs = new MutationObserver(function () { syncChat(); });
-    obs.observe(root, { childList: true, subtree: true });
+    var syncScheduled = false;
+    function scheduleSync() {
+      if (syncScheduled) return;
+      syncScheduled = true;
+      (window.requestAnimationFrame || window.setTimeout)(function () {
+        syncScheduled = false;
+        syncChat();
+        syncResultUi();
+      }, 0);
+    }
+    var obs = new MutationObserver(scheduleSync);
+    obs.observe(root, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class']
+    });
     window.__teraMobileObserver = obs;
   } catch (e) {}
 })();
