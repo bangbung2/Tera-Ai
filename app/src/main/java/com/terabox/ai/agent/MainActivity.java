@@ -41,6 +41,7 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -54,6 +55,7 @@ import android.widget.Toast;
 
 import org.json.JSONObject;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -62,8 +64,10 @@ import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class MainActivity extends Activity {
 
@@ -759,7 +763,36 @@ public class MainActivity extends Activity {
                 handleDownload(url, userAgent, contentDisposition, mimetype));
     }
 
+    private static boolean isLinkedInTracker(Uri uri) {
+        if (uri == null) return false;
+        String host = uri.getHost();
+        if (host == null) return false;
+        host = host.toLowerCase(Locale.US);
+        if ("snap.licdn.com".equals(host)
+                || "px.ads.linkedin.com".equals(host)
+                || "px.licdn.com".equals(host)) {
+            return true;
+        }
+        String path = uri.getPath();
+        path = path == null ? "" : path;
+        return ("www.linkedin.com".equals(host) || "linkedin.com".equals(host))
+                && (path.startsWith("/px/") || path.startsWith("/li.lms-analytics/"));
+    }
+
     private final class TeraWebViewClient extends WebViewClient {
+
+        @Override
+        public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+            if (request != null && isLinkedInTracker(request.getUrl())) {
+                // Drop LinkedIn Insight Tag telemetry (the click tracking seen in
+                // the network sniff) without touching the page's own requests.
+                Map<String, String> headers = new HashMap<>();
+                headers.put("Cache-Control", "no-store");
+                return new WebResourceResponse("text/plain", "utf-8", 204, "No Content",
+                        headers, new ByteArrayInputStream(new byte[0]));
+            }
+            return null;
+        }
 
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {

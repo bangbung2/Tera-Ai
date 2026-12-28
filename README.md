@@ -6,8 +6,8 @@ APK Android untuk membuka halaman web **Tera AI**:
 ## Download
 
 - **Latest release:** <https://github.com/bangbung2/Tera-Ai/releases/latest>
-- **APK v1.4.7:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.4.7/TeraAI-1.4.7.apk>
-- **SHA-256:** `38474915fdfb21b6ad6b0c91cbfeab8800e3de2b26fe67e1c87f98ba939abc2f`
+- **APK v1.4.8:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.4.8/TeraAI-1.4.8.apk>
+- **SHA-256:** `f48125856fe196d5c018e047dd059142a3b1e25c88a9baff0dc281656aacab77`
 - **APK v1.4.1:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.4.1/TeraAI-1.4.1.apk>
 - **SHA-256:** `808b0b3f948d09fe8e73d67773a7e4903ebb0cafcf680dd4a42a56925ff113fd`
 - **APK v1.4.0:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.4.0/TeraAI-1.4.0.apk>
@@ -31,16 +31,18 @@ APK Android untuk membuka halaman web **Tera AI**:
 - **Tombol menu ⋮ bisa digeser** ke mana saja, posisinya tersimpan, dan semi-transparan saat tidak disentuh
 - **Mode gelap/terang** lewat menu ⋮: tampilan halaman, chat, dan aplikasi ikut berubah, preferensi tersimpan
 - **Tampilan chat ramah HP** (mode terang & gelap): chat tetap terlihat saat ada file MD/dokumen, panel samping tidak terbuka otomatis, tombol **Lihat file** di menu ⋮ untuk membuka panel kapan saja (termasuk setelah ditutup lewat tombol X situs) dan tombol **Tutup** untuk kembali ke chat, header panel file ringkas, toolbar bisa digeser
+- **Tombol Daftar chat selalu tersedia** di kiri bawah untuk membuka/menutup sidebar chat, termasuk setelah ditutup lewat ikon situs; tombol **Kembali** di dalam percakapan tetap terlihat saat chat digulir
+- Permintaan pelacak **LinkedIn Insight Tag** (`px.ads.linkedin.com` dan sejenisnya) diblokir agar tidak mengirim telemetry klik dari WebView
 - Tombol muat ulang halaman
 - Halaman error dan tombol coba lagi
 
 ## Instalasi
 
-1. Unduh `TeraAI-1.4.7.apk` dari halaman release.
+1. Unduh `TeraAI-1.4.8.apk` dari halaman release.
 2. Buka file APK di Android.
 3. Izinkan pemasangan dari sumber tidak dikenal jika diminta.
 
-Minimal Android 7.0 (API 24). Update dari versi sebelumnya ke v1.4.7 bisa langsung tanpa uninstall karena ditandatangani dengan kunci yang sama.
+Minimal Android 7.0 (API 24). Update dari versi sebelumnya ke v1.4.8 bisa langsung tanpa uninstall karena ditandatangani dengan kunci yang sama.
 
 ## Build dari source
 

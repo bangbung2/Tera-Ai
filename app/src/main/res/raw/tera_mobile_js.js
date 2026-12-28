@@ -108,12 +108,74 @@
   // dark mode), so drop the old buttons and keep the panel state instead of
   // stacking duplicate buttons.
   var wasResultOpen = root.classList.contains('tera-result-open');
-  var staleButtons = document.querySelectorAll('#tera-result-reopen, #tera-result-close');
+  var staleButtons = document.querySelectorAll('#tera-result-reopen, #tera-result-close, #tera-sidebar-toggle');
   for (var s = 0; s < staleButtons.length; s++) {
     if (staleButtons[s].parentNode) staleButtons[s].parentNode.removeChild(staleButtons[s]);
   }
 
   var closeButton = null;
+  var sidebarButton = null;
+  var SIDEBAR_FALLBACK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M9 4v16"></path><path d="M6 8h.01M6 11h.01M6 14h.01"></path></svg>';
+
+  function getSidebarFold() {
+    return document.querySelector('.side-bar .fold-icon-bg')
+      || document.querySelector('.web-chat-history-bar .toggle-container .fold-icon-bg');
+  }
+
+  function sidebarIsOpen() {
+    var bar = document.querySelector('.chat-history-bar.web-chat-history-bar');
+    if (!bar) return false;
+    var style = window.getComputedStyle(bar);
+    return style.display !== 'none' && style.visibility !== 'hidden'
+      && bar.offsetWidth > 0 && bar.offsetHeight > 0;
+  }
+
+  function ensureSidebarButton() {
+    var container = document.body || root;
+    if (sidebarButton && !sidebarButton.isConnected) sidebarButton = null;
+    if (!sidebarButton) {
+      sidebarButton = document.createElement('button');
+      sidebarButton.id = 'tera-sidebar-toggle';
+      sidebarButton.type = 'button';
+      sidebarButton.className = 'tera-sidebar-fab';
+      sidebarButton.title = 'Daftar chat';
+      sidebarButton.setAttribute('aria-label', 'Daftar chat');
+      sidebarButton.innerHTML = SIDEBAR_FALLBACK_SVG;
+      sidebarButton.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        var fold = getSidebarFold();
+        if (fold) {
+          fold.click();
+          sidebarButton.setAttribute('aria-expanded', sidebarIsOpen() ? 'true' : 'false');
+        }
+      });
+      container.appendChild(sidebarButton);
+    }
+    // Use the website's own sidebar icon so the button looks familiar.
+    var siteIcon = document.querySelector('.side-bar .fold-icon-bg img, .web-chat-history-bar .toggle-container .fold-icon-bg img');
+    if (siteIcon && siteIcon.src) {
+      var img = sidebarButton.querySelector('img');
+      if (!img) {
+        sidebarButton.innerHTML = '<img alt="" class="tera-sidebar-icon">';
+        img = sidebarButton.querySelector('img');
+      }
+      if (img.getAttribute('src') !== siteIcon.src) img.src = siteIcon.src;
+    }
+    sidebarButton.setAttribute('aria-expanded', sidebarIsOpen() ? 'true' : 'false');
+  }
+
+  window.__teraSidebar = {
+    isOpen: sidebarIsOpen,
+    toggle: function () {
+      var fold = getSidebarFold();
+      if (!fold) return false;
+      fold.click();
+      ensureSidebarButton();
+      return true;
+    }
+  };
+
   var lastResultPanel = getResultPanel();
   var resultOpenByUser = wasResultOpen && !!lastResultPanel;
   if (!lastResultPanel) root.classList.remove('tera-result-open');
@@ -213,6 +275,7 @@
   };
 
   syncResultUi();
+  ensureSidebarButton();
   try {
     if (window.__teraMobileObserver) {
       window.__teraMobileObserver.disconnect();
@@ -228,6 +291,7 @@
         root.classList.add('tera-phone');
         syncChat();
         syncResultUi();
+        ensureSidebarButton();
       }, 0);
     }
     var obs = new MutationObserver(scheduleSync);
