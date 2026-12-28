@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
@@ -542,7 +543,7 @@ public class MainActivity extends Activity {
         String js = "(function(){"
                 + "var m=document.querySelector('meta[name=\"viewport\"]');"
                 + "if(!m){m=document.createElement('meta');m.setAttribute('name','viewport');document.head.appendChild(m);}"
-                + "m.setAttribute('content','width=1280, initial-scale=1, maximum-scale=5, user-scalable=yes');"
+                + "m.setAttribute('content','width=1280, maximum-scale=5, user-scalable=yes');"
                 + "document.documentElement.style.setProperty('min-width','1280px','important');"
                 + "if(document.body){document.body.style.setProperty('min-width','1280px','important');}"
                 + "window.dispatchEvent(new Event('resize'));"
@@ -804,35 +805,41 @@ public class MainActivity extends Activity {
         @Override
         public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
                                          FileChooserParams params) {
+            if (callback == null) {
+                return false;
+            }
             if (filePathCallback != null) {
                 filePathCallback.onReceiveValue(null);
                 filePathCallback = null;
             }
             filePathCallback = callback;
 
-            Intent intent = null;
+            // Always use a generic, openable document picker. The web page's
+            // accept list mixes extensions and MIME types; passing that list
+            // to Android's DocumentsUI hides most files. Let the page validate
+            // the chosen file instead.
+            Intent intent = buildFileChooserIntent(params, Intent.ACTION_OPEN_DOCUMENT);
             try {
-                intent = params.createIntent();
+                startActivityForResult(intent, REQ_FILE);
+                return true;
+            } catch (ActivityNotFoundException e) {
+                // Some very old/OEM pickers do not expose ACTION_OPEN_DOCUMENT.
+                try {
+                    startActivityForResult(
+                            buildFileChooserIntent(params, Intent.ACTION_GET_CONTENT),
+                            REQ_FILE);
+                    return true;
+                } catch (Exception ignored) {
+                    // Fall through to the error message below.
+                }
             } catch (Exception ignored) {
-                // Fall back to a generic document picker below.
-            }
-            if (intent == null) {
-                intent = new Intent(Intent.ACTION_GET_CONTENT);
-                intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("*/*");
+                // Fall through to the error message below.
             }
 
-            try {
-                startActivityForResult(
-                        Intent.createChooser(intent, getString(R.string.file_chooser_title)),
-                        REQ_FILE);
-            } catch (ActivityNotFoundException e) {
-                filePathCallback = null;
-                callback.onReceiveValue(null);
-                toast(R.string.no_app);
-                return false;
-            }
-            return true;
+            filePathCallback = null;
+            callback.onReceiveValue(null);
+            toast(R.string.no_app);
+            return false;
         }
 
         @Override
@@ -851,6 +858,65 @@ public class MainActivity extends Activity {
         public void onGeolocationPermissionsShowPrompt(String origin,
                                                        GeolocationPermissions.Callback callback) {
             callback.invoke(origin, false, false);
+        }
+    }
+
+    private Intent buildFileChooserIntent(WebChromeClient.FileChooserParams params, String action) {
+        Intent intent = new Intent(action);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        boolean multiple = false;
+        try {
+            multiple = params != null
+                    && params.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE;
+        } catch (Exception ignored) {
+            multiple = false;
+        }
+        if (multiple) {
+            intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        }
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        if (Intent.ACTION_OPEN_DOCUMENT.equals(action)) {
+            intent.addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        }
+        return intent;
+    }
+
+    private Uri[] extractFileChooserUris(Intent data) {
+        if (data == null) {
+            return null;
+        }
+        ArrayList<Uri> uris = new ArrayList<>();
+        ClipData clip = data.getClipData();
+        if (clip != null) {
+            for (int i = 0; i < clip.getItemCount(); i++) {
+                Uri uri = clip.getItemAt(i).getUri();
+                if (uri != null && !uris.contains(uri)) {
+                    uris.add(uri);
+                }
+            }
+        }
+        if (uris.isEmpty()) {
+            Uri uri = data.getData();
+            if (uri != null) {
+                uris.add(uri);
+            }
+        }
+        if (uris.isEmpty()) {
+            return null;
+        }
+        return uris.toArray(new Uri[0]);
+    }
+
+    private void persistReadPermission(Uri uri) {
+        if (uri == null) {
+            return;
+        }
+        try {
+            getContentResolver().takePersistableUriPermission(
+                    uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (Exception ignored) {
+            // ACTION_GET_CONTENT results are temporary but still readable now.
         }
     }
 
@@ -923,18 +989,29 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == REQ_FILE) {
-            if (filePathCallback == null) {
+            ValueCallback<Uri[]> callback = filePathCallback;
+            filePathCallback = null;
+            if (callback == null) {
                 super.onActivityResult(requestCode, resultCode, data);
                 return;
             }
             Uri[] results = null;
-            try {
-                results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
-            } catch (Exception ignored) {
-                results = null;
+            if (resultCode == RESULT_OK) {
+                results = extractFileChooserUris(data);
+                if (results == null) {
+                    try {
+                        results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+                    } catch (Exception ignored) {
+                        results = null;
+                    }
+                }
+                if (results != null) {
+                    for (Uri uri : results) {
+                        persistReadPermission(uri);
+                    }
+                }
             }
-            filePathCallback.onReceiveValue(results);
-            filePathCallback = null;
+            callback.onReceiveValue(results);
             return;
         }
         super.onActivityResult(requestCode, resultCode, data);
@@ -1246,6 +1323,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (filePathCallback != null) {
+            filePathCallback.onReceiveValue(null);
+            filePathCallback = null;
+        }
         if (webView != null) {
             webView.stopLoading();
             webView.setWebChromeClient(null);

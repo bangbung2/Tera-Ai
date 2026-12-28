@@ -6,6 +6,8 @@ APK Android untuk membuka halaman web **Tera AI**:
 ## Download
 
 - **Latest release:** <https://github.com/bangbung2/Tera-Ai/releases/latest>
+- **APK v1.4.2:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.4.2/TeraAI-1.4.2.apk>
+- **SHA-256:** `24191519250c1ccb87713af6442a1544afab2ec04aca89be2406636452d6990c`
 - **APK v1.4.1:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.4.1/TeraAI-1.4.1.apk>
 - **SHA-256:** `808b0b3f948d09fe8e73d67773a7e4903ebb0cafcf680dd4a42a56925ff113fd`
 - **APK v1.4.0:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.4.0/TeraAI-1.4.0.apk>
@@ -25,7 +27,7 @@ APK Android untuk membuka halaman web **Tera AI**:
 - Unduhan file HTTP dan blob ke Downloads
 - Izin kamera dan mikrofon saat halaman memintanya
 - Tombol back mengikuti riwayat halaman
-- **Mode desktop** lewat menu ⋮: memakai user-agent desktop, viewport 1280px, dan preferensi tersimpan
+- **Mode desktop** lewat menu ⋮: memakai user-agent desktop, viewport 1280px, tampilan desktop pas satu layar (tidak terpotong), dan panel file/Markdown tetap terbuka layar penuh yang nyaman dibaca di HP
 - **Tombol menu ⋮ bisa digeser** ke mana saja, posisinya tersimpan, dan semi-transparan saat tidak disentuh
 - **Mode gelap/terang** lewat menu ⋮: tampilan halaman, chat, dan aplikasi ikut berubah, preferensi tersimpan
 - **Tampilan chat ramah HP** (mode terang & gelap): chat penuh layar, header panel file ringkas, toolbar bisa digeser, file/Markdown tampil satu layar penuh
@@ -34,11 +36,11 @@ APK Android untuk membuka halaman web **Tera AI**:
 
 ## Instalasi
 
-1. Unduh `TeraAI-1.4.1.apk` dari halaman release.
+1. Unduh `TeraAI-1.4.2.apk` dari halaman release.
 2. Buka file APK di Android.
 3. Izinkan pemasangan dari sumber tidak dikenal jika diminta.
 
-Minimal Android 7.0 (API 24). Jika sudah memasang v1.1.0 atau v1.0.0, update ke v1.4.1 bisa langsung tanpa uninstall karena ditandatangani dengan kunci yang sama.
+Minimal Android 7.0 (API 24). Update dari versi sebelumnya ke v1.4.2 bisa langsung tanpa uninstall karena ditandatangani dengan kunci yang sama.
 
 ## Build dari source
 
