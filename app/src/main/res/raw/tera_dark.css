@@ -934,3 +934,47 @@ html[dir].tera-dark .switch-mode_item:hover {
 html[dir].tera-dark .switch-mode_item--active:hover {
   background-color: rgba(34, 109, 246, 0.26) !important;
 }
+
+/* Legacy /ai/index landing: theme info cards and the floating login guide. */
+html[dir].tera-dark .info-card__item {
+  background-color: #141a24 !important;
+  border-color: #334155 !important;
+  color: #e5e7eb !important;
+}
+
+html[dir].tera-dark .info-card__item-title {
+  color: #e5e7eb !important;
+}
+
+html[dir].tera-dark .info-card__title {
+  color: #f8fafc !important;
+}
+
+html[dir].tera-dark .web-login-guide-card {
+  background-color: #141a24 !important;
+  border-color: #334155 !important;
+  color: #e5e7eb !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+html[dir].tera-dark .web-login-guide-card .title {
+  color: #f8fafc !important;
+}
+
+html[dir].tera-dark .login-tip .line {
+  background-color: #334155 !important;
+}
+
+html[dir].tera-dark .login-tip .text {
+  color: #cbd5e1 !important;
+}
+
+html[dir].tera-dark .login-guide {
+  left: 50% !important;
+  right: auto !important;
+  width: calc(100vw - 32px) !important;
+  transform: translateX(-50%) !important;
+  bottom: 16px !important;
+}
