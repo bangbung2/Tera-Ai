@@ -112,7 +112,9 @@
   }
 
   function ensureResultButtons() {
-    var container = body || root;
+    var container = document.body || root;
+    if (reopenButton && !reopenButton.isConnected) reopenButton = null;
+    if (closeButton && !closeButton.isConnected) closeButton = null;
     if (!reopenButton) {
       reopenButton = document.createElement('button');
       reopenButton.id = 'tera-result-reopen';
@@ -159,6 +161,11 @@
     if (panel !== lastResultPanel) {
       lastResultPanel = panel;
       resultOpenByUser = false;
+    }
+    // Keep the open state even if the page rewrites the <html> class list.
+    if (resultOpenByUser) {
+      root.classList.add('tera-result-open');
+    } else {
       root.classList.remove('tera-result-open');
     }
     ensureResultButtons();
@@ -177,6 +184,8 @@
       syncScheduled = true;
       (window.requestAnimationFrame || window.setTimeout)(function () {
         syncScheduled = false;
+        root.classList.add('tera-mobile');
+        root.classList.add('tera-phone');
         syncChat();
         syncResultUi();
       }, 0);
