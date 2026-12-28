@@ -6,8 +6,8 @@ APK Android untuk membuka halaman web **Tera AI**:
 ## Download
 
 - **Latest release:** <https://github.com/bangbung2/Tera-Ai/releases/latest>
-- **APK v1.4.6:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.4.6/TeraAI-1.4.6.apk>
-- **SHA-256:** `99537e2e060968629875772ba12572569d5aafe54d2795d65bbb936f6762e4c8`
+- **APK v1.4.7:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.4.7/TeraAI-1.4.7.apk>
+- **SHA-256:** `38474915fdfb21b6ad6b0c91cbfeab8800e3de2b26fe67e1c87f98ba939abc2f`
 - **APK v1.4.1:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.4.1/TeraAI-1.4.1.apk>
 - **SHA-256:** `808b0b3f948d09fe8e73d67773a7e4903ebb0cafcf680dd4a42a56925ff113fd`
 - **APK v1.4.0:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.4.0/TeraAI-1.4.0.apk>
@@ -30,17 +30,17 @@ APK Android untuk membuka halaman web **Tera AI**:
 - **Mode desktop** lewat menu ⋮: memakai user-agent desktop, viewport 1280px, tampilan desktop pas satu layar (tidak terpotong), dan panel file/Markdown tetap terbuka layar penuh yang nyaman dibaca di HP
 - **Tombol menu ⋮ bisa digeser** ke mana saja, posisinya tersimpan, dan semi-transparan saat tidak disentuh
 - **Mode gelap/terang** lewat menu ⋮: tampilan halaman, chat, dan aplikasi ikut berubah, preferensi tersimpan
-- **Tampilan chat ramah HP** (mode terang & gelap): chat tetap terlihat saat ada file MD/dokumen, panel samping tidak terbuka otomatis, tombol **Lihat file** di menu ⋮ untuk membuka panel kapan saja dan tombol **Tutup** untuk kembali ke chat, header panel file ringkas, toolbar bisa digeser
+- **Tampilan chat ramah HP** (mode terang & gelap): chat tetap terlihat saat ada file MD/dokumen, panel samping tidak terbuka otomatis, tombol **Lihat file** di menu ⋮ untuk membuka panel kapan saja (termasuk setelah ditutup lewat tombol X situs) dan tombol **Tutup** untuk kembali ke chat, header panel file ringkas, toolbar bisa digeser
 - Tombol muat ulang halaman
 - Halaman error dan tombol coba lagi
 
 ## Instalasi
 
-1. Unduh `TeraAI-1.4.6.apk` dari halaman release.
+1. Unduh `TeraAI-1.4.7.apk` dari halaman release.
 2. Buka file APK di Android.
 3. Izinkan pemasangan dari sumber tidak dikenal jika diminta.
 
-Minimal Android 7.0 (API 24). Update dari versi sebelumnya ke v1.4.6 bisa langsung tanpa uninstall karena ditandatangani dengan kunci yang sama.
+Minimal Android 7.0 (API 24). Update dari versi sebelumnya ke v1.4.7 bisa langsung tanpa uninstall karena ditandatangani dengan kunci yang sama.
 
 ## Build dari source
 

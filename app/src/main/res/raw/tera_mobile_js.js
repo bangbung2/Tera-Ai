@@ -118,8 +118,25 @@
   var resultOpenByUser = wasResultOpen && !!lastResultPanel;
   if (!lastResultPanel) root.classList.remove('tera-result-open');
 
+  function panelHasContent(el) {
+    if (!el) return false;
+    if (el.querySelector('.html-editor-container, .word-reader-wrap, .html-editor-main, .result-md, .code-render-wrap')) return true;
+    var text = el.textContent ? el.textContent.replace(/\s+/g, '') : '';
+    return text.length > 0;
+  }
+
   function getResultPanel() {
-    return document.querySelector('.agent-history .agent-result:not(.hidden-mode)');
+    var nodes = document.querySelectorAll('.agent-history .agent-result');
+    var hiddenPanel = null;
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (!panelHasContent(el)) continue;
+      if (!el.classList.contains('hidden-mode')) return el;
+      hiddenPanel = el;
+    }
+    // The web page marks a closed result panel with hidden-mode. Keep it as a
+    // candidate so "Lihat file" can bring the same panel back again.
+    return hiddenPanel;
   }
 
   function ensureResultButtons() {
@@ -155,6 +172,11 @@
       lastResultPanel = panel;
       resultOpenByUser = false;
     }
+    // If the web page closes its panel (hidden-mode), treat it as closed so
+    // the menu can offer "Lihat file" again.
+    if (panel.classList.contains('hidden-mode')) {
+      resultOpenByUser = false;
+    }
     // Keep the open state even if the page rewrites the <html> class list.
     if (resultOpenByUser) {
       root.classList.add('tera-result-open');
@@ -169,7 +191,14 @@
     hasPanel: function () { return !!getResultPanel(); },
     isOpen: function () { return !!getResultPanel() && root.classList.contains('tera-result-open'); },
     open: function () {
-      if (!getResultPanel()) return false;
+      var panel = getResultPanel();
+      if (!panel) return false;
+      if (panel.classList.contains('hidden-mode')) {
+        panel.classList.remove('hidden-mode');
+        if (!panel.classList.contains('right-side-mode') && !panel.classList.contains('full-screen-mode')) {
+          panel.classList.add('right-side-mode');
+        }
+      }
       resultOpenByUser = true;
       root.classList.add('tera-result-open');
       syncResultUi();
