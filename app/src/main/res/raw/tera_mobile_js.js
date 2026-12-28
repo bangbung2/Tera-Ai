@@ -165,6 +165,147 @@
     sidebarButton.setAttribute('aria-expanded', sidebarIsOpen() ? 'true' : 'false');
   }
 
+
+  var contrastTimer = null;
+  var imageRetryTimer = null;
+
+  function parseCssColor(value) {
+    if (!value) return null;
+    var m = String(value).match(/rgba?\(([^)]+)\)/i);
+    if (!m) return null;
+    var parts = m[1].split(',');
+    if (parts.length < 3) return null;
+    var r = parseFloat(parts[0]);
+    var g = parseFloat(parts[1]);
+    var b = parseFloat(parts[2]);
+    var a = parts.length > 3 ? parseFloat(parts[3]) : 1;
+    if (isNaN(r) || isNaN(g) || isNaN(b) || isNaN(a)) return null;
+    return [r, g, b, a];
+  }
+
+  function colorLuminance(c) {
+    var vals = [c[0], c[1], c[2]].map(function (v) {
+      var x = v / 255;
+      return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * vals[0] + 0.7152 * vals[1] + 0.0722 * vals[2];
+  }
+
+  function contrastRatio(a, b) {
+    var la = colorLuminance(a);
+    var lb = colorLuminance(b);
+    var hi = Math.max(la, lb);
+    var lo = Math.min(la, lb);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
+  function effectiveBackground(el) {
+    var node = el;
+    var guard = 0;
+    while (node && node.nodeType === 1 && guard++ < 40) {
+      var style = window.getComputedStyle(node);
+      if (style.backgroundImage && style.backgroundImage !== 'none') return null;
+      var bg = parseCssColor(style.backgroundColor);
+      if (bg && bg[3] > 0.55) return bg;
+      node = node.parentElement;
+    }
+    return [11, 18, 32, 1];
+  }
+
+  function retryBrokenImages() {
+    var imgs = document.querySelectorAll('img');
+    for (var i = 0; i < imgs.length; i++) {
+      var img = imgs[i];
+      if (img.dataset.teraImgRetry) continue;
+      var src = img.getAttribute('src') || '';
+      if (!src || src.indexOf('data:') === 0 || src.indexOf('blob:') === 0) continue;
+      if (img.complete && img.naturalWidth === 0) {
+        img.dataset.teraImgRetry = '1';
+        img.loading = 'eager';
+        img.referrerPolicy = 'no-referrer';
+        try { img.src = src + (src.indexOf('?') >= 0 ? '&' : '?') + 'tera_retry=1'; } catch (e) {}
+      } else if (!img.dataset.teraImgWatch) {
+        img.dataset.teraImgWatch = '1';
+        img.addEventListener('error', function () {
+          if (this.dataset.teraImgRetry) return;
+          var raw = this.getAttribute('src') || '';
+          if (!raw || raw.indexOf('data:') === 0 || raw.indexOf('blob:') === 0) return;
+          this.dataset.teraImgRetry = '1';
+          this.loading = 'eager';
+          this.referrerPolicy = 'no-referrer';
+          try { this.src = raw + (raw.indexOf('?') >= 0 ? '&' : '?') + 'tera_retry=1'; } catch (e) {}
+        });
+      }
+    }
+  }
+
+  function fixDarkContrast() {
+    if (!root.classList.contains('tera-dark') || !document.body) return;
+    var nodes = document.body.querySelectorAll('*');
+    var limit = Math.min(nodes.length, 4000);
+    var changed = 0;
+    for (var i = 0; i < limit; i++) {
+      var el = nodes[i];
+      var tag = el.tagName;
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'IMG' || tag === 'VIDEO'
+          || tag === 'CANVAS' || tag === 'IFRAME' || tag === 'INPUT' || tag === 'TEXTAREA') continue;
+      if (el.classList && el.classList.contains('tera-sidebar-fab')) continue;
+      var rect = el.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) continue;
+      var hasText = false;
+      for (var c = el.firstChild; c; c = c.nextSibling) {
+        if (c.nodeType === 3 && c.nodeValue && c.nodeValue.replace(/\s+/g, '').length > 0) {
+          hasText = true;
+          break;
+        }
+      }
+      var isIcon = String(tag).toUpperCase() === 'SVG' && rect.width <= 48 && rect.height <= 48
+        && !el.closest('.agent-result');
+      if (!hasText && !isIcon) continue;
+      if (hasText && el.closest('.agent-result') && el.querySelector('img,video,canvas')) continue;
+      var bg = effectiveBackground(el);
+      if (!bg) continue;
+      var cs = window.getComputedStyle(el);
+      var fg = isIcon ? (parseCssColor(cs.fill) || parseCssColor(cs.color))
+        : parseCssColor(cs.color);
+      if (!fg || fg[3] < 0.2) continue;
+      if (contrastRatio(fg, bg) >= 3) continue;
+      var target = colorLuminance(bg) > 0.48
+        ? 'rgb(15,23,42)' : 'rgb(248,250,252)';
+      if (isIcon) {
+        el.style.setProperty('color', target, 'important');
+        el.style.setProperty('fill', target, 'important');
+        var shapes = el.querySelectorAll('path,circle,rect,line,polyline,polygon,ellipse');
+        for (var k = 0; k < shapes.length; k++) {
+          shapes[k].style.setProperty('fill', target, 'important');
+        }
+      } else {
+        el.style.setProperty('color', target, 'important');
+      }
+      changed++;
+      if (changed > 450) break;
+    }
+  }
+
+  function scheduleContrastFix() {
+    if (!root.classList.contains('tera-dark')) return;
+    if (contrastTimer) return;
+    contrastTimer = window.setTimeout(function () {
+      contrastTimer = null;
+      if (generation !== window.__teraMobileGeneration) return;
+      try { fixDarkContrast(); } catch (e) {}
+    }, 350);
+  }
+
+  function scheduleImageRetry() {
+    if (imageRetryTimer) return;
+    imageRetryTimer = window.setTimeout(function () {
+      imageRetryTimer = null;
+      if (generation !== window.__teraMobileGeneration) return;
+      try { retryBrokenImages(); } catch (e) {}
+    }, 700);
+  }
+
   window.__teraSidebar = {
     isOpen: sidebarIsOpen,
     toggle: function () {
@@ -276,6 +417,8 @@
 
   syncResultUi();
   ensureSidebarButton();
+  scheduleImageRetry();
+  scheduleContrastFix();
   try {
     if (window.__teraMobileObserver) {
       window.__teraMobileObserver.disconnect();
@@ -292,6 +435,8 @@
         syncChat();
         syncResultUi();
         ensureSidebarButton();
+        scheduleImageRetry();
+        scheduleContrastFix();
       }, 0);
     }
     var obs = new MutationObserver(scheduleSync);

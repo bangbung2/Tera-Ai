@@ -54,6 +54,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
@@ -548,6 +549,7 @@ public class MainActivity extends Activity {
         toast(R.string.checking_update);
         new Thread(() -> {
             String latestTag = null;
+            String assetUrl = "";
             String releaseUrl = "https://github.com/bangbung2/Tera-Ai/releases/latest";
             HttpURLConnection connection = null;
             try {
@@ -568,6 +570,19 @@ public class MainActivity extends Activity {
                     latestTag = json.optString("tag_name", "");
                     String html = json.optString("html_url", "");
                     if (!html.isEmpty()) releaseUrl = html;
+                    JSONArray assets = json.optJSONArray("assets");
+                    if (assets != null) {
+                        for (int i = 0; i < assets.length(); i++) {
+                            JSONObject asset = assets.optJSONObject(i);
+                            if (asset == null) continue;
+                            String name = asset.optString("name", "");
+                            String assetDownloadUrl = asset.optString("browser_download_url", "");
+                            if (!assetDownloadUrl.isEmpty() && name.toLowerCase(Locale.US).endsWith(".apk")) {
+                                assetUrl = assetDownloadUrl;
+                                break;
+                            }
+                        }
+                    }
                 }
             } catch (Exception ignored) {
                 latestTag = null;
@@ -576,6 +591,7 @@ public class MainActivity extends Activity {
             }
             final String tag = latestTag;
             final String link = releaseUrl;
+            final String apkUrl = assetUrl;
             runOnUiThread(() -> {
                 updateChecking = false;
                 if (tag == null || tag.isEmpty()) {
@@ -590,8 +606,14 @@ public class MainActivity extends Activity {
                 new AlertDialog.Builder(MainActivity.this)
                         .setTitle(R.string.update_available)
                         .setMessage(getString(R.string.update_available_message, tag))
-                        .setPositiveButton(R.string.download_update,
-                                (dialog, which) -> openExternal(Uri.parse(link)))
+                        .setPositiveButton(R.string.download_update, (dialog, which) -> {
+                            if (!apkUrl.isEmpty()) {
+                                handleDownload(apkUrl, "TeraAI-Android/" + currentVersionName(), null,
+                                        "application/vnd.android.package-archive");
+                            } else {
+                                openExternal(Uri.parse(link));
+                            }
+                        })
                         .setNegativeButton(R.string.later, null)
                         .show();
             });
@@ -1252,12 +1274,18 @@ public class MainActivity extends Activity {
             if (userAgent != null && !userAgent.isEmpty()) {
                 request.addRequestHeader("User-Agent", userAgent);
             }
-            String cookie = CookieManager.getInstance().getCookie(url);
-            if (cookie != null && !cookie.isEmpty()) {
-                request.addRequestHeader("Cookie", cookie);
-            }
-            if (webView != null && webView.getUrl() != null) {
-                request.addRequestHeader("Referer", webView.getUrl());
+            String downloadHost = Uri.parse(url).getHost();
+            downloadHost = downloadHost == null ? "" : downloadHost.toLowerCase(Locale.US);
+            boolean siteDownload = downloadHost.equals("terabox.com")
+                    || downloadHost.endsWith(".terabox.com");
+            if (siteDownload) {
+                String cookie = CookieManager.getInstance().getCookie(url);
+                if (cookie != null && !cookie.isEmpty()) {
+                    request.addRequestHeader("Cookie", cookie);
+                }
+                if (webView != null && webView.getUrl() != null) {
+                    request.addRequestHeader("Referer", webView.getUrl());
+                }
             }
             request.setTitle(filename);
             request.setDescription(getString(R.string.app_name));

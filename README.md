@@ -6,8 +6,8 @@ APK Android untuk membuka halaman web **Tera AI**:
 ## Download
 
 - **Latest release:** <https://github.com/bangbung2/Tera-Ai/releases/latest>
-- **APK v1.4.10:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.4.10/TeraAI-1.4.10.apk>
-- **SHA-256:** `dd9980b63cf407f9a029efa24bbf646993b7228001064c4c6e86309257fc2168`
+- **APK v1.4.11:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.4.11/TeraAI-1.4.11.apk>
+- **SHA-256:** `b1d707d3d39f78c425978966c1b40cd5ee9089cafc54e2321102c36a78a7c650`
 - **APK v1.4.1:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.4.1/TeraAI-1.4.1.apk>
 - **SHA-256:** `808b0b3f948d09fe8e73d67773a7e4903ebb0cafcf680dd4a42a56925ff113fd`
 - **APK v1.4.0:** <https://github.com/bangbung2/Tera-Ai/releases/download/v1.4.0/TeraAI-1.4.0.apk>
@@ -33,17 +33,18 @@ APK Android untuk membuka halaman web **Tera AI**:
 - **Tampilan chat ramah HP** (mode terang & gelap): chat tetap terlihat saat ada file MD/dokumen, panel samping tidak terbuka otomatis, tombol **Lihat file** di menu ⋮ untuk membuka panel kapan saja (termasuk setelah ditutup lewat tombol X situs) dan tombol **Tutup** untuk kembali ke chat, header panel file ringkas, toolbar bisa digeser
 - **Tombol Daftar chat selalu tersedia** di kiri bawah untuk membuka/menutup sidebar chat, termasuk setelah ditutup lewat ikon situs; tombol **Kembali** di dalam percakapan tetap terlihat saat chat digulir
 - **Blokir pelacak** lewat menu ⋮ (aktif secara default): permintaan LinkedIn Insight Tag, pixel Facebook, Pinterest, Bing, dan TikTok diblokir agar tidak mengirim telemetry klik dari WebView; bisa dimatikan kalau diperlukan
-- **Cek pembaruan** lewat menu ⋮: mengecek rilis terbaru di GitHub dan menawarkan tautan unduhan kalau ada versi baru
+- **Cek pembaruan** lewat menu ⋮: mengecek rilis terbaru di GitHub dan langsung mengunduh APK-nya kalau ada versi baru
+- Kontras mode gelap diperbaiki di popover, pilihan model, kotak input, dan ikon; gambar yang gagal dimuat dicoba ulang
 - Tombol muat ulang halaman
 - Halaman error dan tombol coba lagi
 
 ## Instalasi
 
-1. Unduh `TeraAI-1.4.10.apk` dari halaman release.
+1. Unduh `TeraAI-1.4.11.apk` dari halaman release.
 2. Buka file APK di Android.
 3. Izinkan pemasangan dari sumber tidak dikenal jika diminta.
 
-Minimal Android 7.0 (API 24). Update dari versi sebelumnya ke v1.4.10 bisa langsung tanpa uninstall karena ditandatangani dengan kunci yang sama.
+Minimal Android 7.0 (API 24). Update dari versi sebelumnya ke v1.4.11 bisa langsung tanpa uninstall karena ditandatangani dengan kunci yang sama.
 
 ## Build dari source
 

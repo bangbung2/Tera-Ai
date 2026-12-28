@@ -29,7 +29,7 @@
     <string name="check_update">Cek pembaruan</string>
     <string name="checking_update">Memeriksa pembaruan…</string>
     <string name="update_available">Versi baru tersedia</string>
-    <string name="update_available_message">Versi %1$s sudah tersedia. Unduh sekarang?</string>
+    <string name="update_available_message">Versi %1$s sudah tersedia. Unduh APK sekarang? Setelah selesai, buka notifikasi untuk memasang.</string>
     <string name="download_update">Unduh</string>
     <string name="later">Nanti</string>
     <string name="up_to_date">Aplikasi sudah versi terbaru</string>

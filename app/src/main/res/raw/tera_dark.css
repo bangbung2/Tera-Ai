@@ -774,3 +774,102 @@ html[dir].tera-dark .agent-result .word-reader-wrap {
   background-color: #0b1220 !important;
   color: #e5e7eb !important;
 }
+
+/* ===== v1.4.11: dark-mode contrast & popover coverage ===== */
+html[dir].tera-dark .case-container .agent-mode-item,
+html[dir].tera-dark .agent-mode-item,
+html[dir].tera-dark .case-container .agent-mode-item:hover,
+html[dir].tera-dark .component-base-popover,
+html[dir].tera-dark .el-popover,
+html[dir].tera-dark .el-popper,
+html[dir].tera-dark .el-select-dropdown,
+html[dir].tera-dark .el-dropdown-menu,
+html[dir].tera-dark .el-message-box,
+html[dir].tera-dark .el-dialog,
+html[dir].tera-dark .el-message,
+html[dir].tera-dark .el-notification,
+html[dir].tera-dark .agent-upload-popover,
+html[dir].tera-dark .custom-action-popover,
+html[dir].tera-dark .change-lang-popup,
+html[dir].tera-dark .el-picker-panel,
+html[dir].tera-dark .el-tooltip__popper {
+  background-color: #141a24 !important;
+  border-color: #334155 !important;
+  color: #e5e7eb !important;
+}
+
+html[dir].tera-dark .el-popover :is(p,span,div,li,a,button,label,strong,em,small,h1,h2,h3,h4,h5,h6),
+html[dir].tera-dark .el-popper :is(p,span,div,li,a,button,label,strong,em,small,h1,h2,h3,h4,h5,h6),
+html[dir].tera-dark .el-select-dropdown :is(p,span,div,li,a,button,label),
+html[dir].tera-dark .el-dropdown-menu :is(p,span,div,li,a,button,label),
+html[dir].tera-dark .el-message-box :is(p,span,div,button,label),
+html[dir].tera-dark .el-dialog :is(p,span,div,button,label,h1,h2,h3,h4,h5,h6),
+html[dir].tera-dark .agent-upload-popover :is(p,span,div,button,label),
+html[dir].tera-dark .custom-action-popover :is(p,span,div,button,label),
+html[dir].tera-dark .case-container .agent-mode-item :is(p,span,div,strong,em),
+html[dir].tera-dark .component-base-popover :is(p,span,div,button,label) {
+  color: #e5e7eb !important;
+}
+
+html[dir].tera-dark .el-select-dropdown__item.is-hovering,
+html[dir].tera-dark .el-select-dropdown__item:hover,
+html[dir].tera-dark .el-dropdown-menu__item:hover,
+html[dir].tera-dark .el-dropdown-menu__item:focus {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+}
+
+html[dir].tera-dark .agent-input .search-input,
+html[dir].tera-dark .agent-input textarea,
+html[dir].tera-dark .agent-input input,
+html[dir].tera-dark .agent-input .input-wrapper,
+html[dir].tera-dark .chat .input-area,
+html[dir].tera-dark .chat .input-area .textarea-wrapper {
+  background-color: #141a24 !important;
+  color: #e5e7eb !important;
+  border-color: #334155 !important;
+}
+
+html[dir].tera-dark .agent-input textarea::placeholder,
+html[dir].tera-dark .agent-input input::placeholder {
+  color: #94a3b8 !important;
+}
+
+html[dir].tera-dark .case-container .agent-mode-item .mode-title,
+html[dir].tera-dark .case-container .agent-mode-item .mode-desc,
+html[dir].tera-dark .case-container .agent-mode-item p {
+  color: #e5e7eb !important;
+}
+
+/* Monochrome icons that are baked as black PNGs. */
+html[dir].tera-dark .fold-icon-bg img,
+html[dir].tera-dark .back-btn img,
+html[dir].tera-dark .close-icon,
+html[dir].tera-dark .delete-icon,
+html[dir].tera-dark .down-icon,
+html[dir].tera-dark .search-toolbar .upload-img,
+html[dir].tera-dark .agent-input .upload-img {
+  filter: invert(1) brightness(1.7) !important;
+}
+
+html[dir].tera-dark .el-icon,
+html[dir].tera-dark i[class*="icon"],
+html[dir].tera-dark .tool-bar-btn .tool-icon,
+html[dir].tera-dark button svg,
+html[dir].tera-dark a svg {
+  color: #e5e7eb;
+}
+
+/* Inputs, selects and textareas that still use a white background. */
+html[dir].tera-dark input,
+html[dir].tera-dark textarea,
+html[dir].tera-dark select {
+  background-color: #141a24 !important;
+  color: #e5e7eb !important;
+  border-color: #334155 !important;
+}
+
+html[dir].tera-dark input::placeholder,
+html[dir].tera-dark textarea::placeholder {
+  color: #94a3b8 !important;
+}
