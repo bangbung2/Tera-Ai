@@ -152,3 +152,395 @@ html[dir].tera-dark .login-header .logo img {
 html[dir].tera-dark .upload-img {
   filter: invert(1) !important;
 }
+
+/* ===== Chat & Agent v1.4 ===== */
+html[dir].tera-dark .agent-history,
+html[dir].tera-dark .agent-history .agent-layout,
+html[dir].tera-dark .agent-history .agent-layout .agent-wrapper,
+html[dir].tera-dark .agent-history .agent-result,
+html[dir].tera-dark .chat,
+html[dir].tera-dark .chat .messages {
+  background-color: #0b1220 !important;
+  color: #e5e7eb !important;
+}
+
+html[dir].tera-dark .message .bubble,
+html[dir].tera-dark .reply-bubble .assistant-bubble,
+html[dir].tera-dark .reply-bubble .assistant-bubble .genflow-mardown,
+html[dir].tera-dark .genflow-mardown,
+html[dir].tera-dark .reply-content,
+html[dir].tera-dark .require-bubble,
+html[dir].tera-dark .require-bubble-node {
+  color: #e5e7eb !important;
+}
+
+html[dir].tera-dark .genflow-mardown {
+  display: flex !important;
+  flex-direction: column !important;
+  font-family: -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif !important;
+}
+
+html[dir].tera-dark .genflow-mardown :is(h1,h2,h3,h4,h5,h6,p,ol,ul,li,strong,em,b,i,td,th,dt,dd,span,div),
+html[dir].tera-dark .reply-content :is(h1,h2,h3,h4,h5,h6,p,ol,ul,li,strong,em,b,i,td,th,dt,dd,span,div) {
+  color: #e5e7eb !important;
+  font-family: -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif !important;
+  line-height: 1.7 !important;
+}
+
+html[dir].tera-dark .genflow-mardown :is(strong,b),
+html[dir].tera-dark .reply-content :is(strong,b) { color: #f8fafc !important; }
+
+html[dir].tera-dark .genflow-mardown :is(h1,h2,h3,h4,h5,h6),
+html[dir].tera-dark .reply-content :is(h1,h2,h3,h4,h5,h6) {
+  font-weight: 700 !important;
+  margin: 12px 0 6px !important;
+}
+
+html[dir].tera-dark .genflow-mardown p,
+html[dir].tera-dark .reply-content p { margin: 0 0 10px !important; }
+
+html[dir].tera-dark .genflow-mardown :is(ul,ol),
+html[dir].tera-dark .reply-content :is(ul,ol) {
+  margin: 0 0 10px !important;
+  padding-left: 22px !important;
+}
+
+html[dir].tera-dark .genflow-mardown li,
+html[dir].tera-dark .reply-content li { margin: 0 0 4px !important; }
+
+html[dir].tera-dark .genflow-mardown a,
+html[dir].tera-dark .reply-content a,
+html[dir].tera-dark .reply-bubble .auto-save-tip .tera-ai-link {
+  color: #7dd3fc !important;
+  text-decoration: underline !important;
+}
+
+html[dir].tera-dark .genflow-mardown code,
+html[dir].tera-dark .reply-content code {
+  background: #1e293b !important;
+  color: #fca5a5 !important;
+  padding: 1px 5px !important;
+  border-radius: 4px !important;
+  font-family: monospace !important;
+}
+
+html[dir].tera-dark .genflow-mardown pre,
+html[dir].tera-dark .reply-content pre {
+  background: #0f172a !important;
+  color: #e5e7eb !important;
+  border: 1px solid #334155 !important;
+  border-radius: 10px !important;
+  padding: 12px !important;
+  margin: 10px 0 !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  white-space: pre !important;
+}
+
+html[dir].tera-dark .genflow-mardown pre code,
+html[dir].tera-dark .reply-content pre code {
+  background: transparent !important;
+  color: #e5e7eb !important;
+  padding: 0 !important;
+}
+
+html[dir].tera-dark .genflow-mardown blockquote,
+html[dir].tera-dark .reply-content blockquote {
+  margin: 10px 0 !important;
+  padding: 6px 12px !important;
+  border-left: 3px solid #475569 !important;
+  border-radius: 0 8px 8px 0 !important;
+  background: #141a24 !important;
+  color: #cbd5e1 !important;
+}
+
+html[dir].tera-dark .genflow-mardown blockquote :is(p,span,li),
+html[dir].tera-dark .reply-content blockquote :is(p,span,li) { color: #cbd5e1 !important; }
+
+html[dir].tera-dark .genflow-mardown hr,
+html[dir].tera-dark .reply-content hr {
+  border: 0 !important;
+  border-top: 1px solid #334155 !important;
+  background: #334155 !important;
+}
+
+html[dir].tera-dark .genflow-mardown table {
+  display: block !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  background: #141a24 !important;
+  border-color: #334155 !important;
+}
+
+html[dir].tera-dark .genflow-mardown table th {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+}
+
+html[dir].tera-dark .genflow-mardown table tr { background-color: #141a24 !important; }
+html[dir].tera-dark .genflow-mardown table tr:nth-child(2n) { background-color: #182130 !important; }
+
+html[dir].tera-dark .genflow-mardown table th,
+html[dir].tera-dark .genflow-mardown table td {
+  border-color: #334155 !important;
+  color: #e5e7eb !important;
+}
+
+html[dir].tera-dark .require-bubble-node,
+html[dir].tera-dark .require-bubble .require-bubble-node {
+  background: #1e293b !important;
+  color: #e5e7eb !important;
+  max-width: 82% !important;
+  padding: 12px 16px !important;
+  border-radius: 16px !important;
+  line-height: 1.55 !important;
+}
+
+html[dir].tera-dark .reply-bubble .auto-save-tip,
+html[dir].tera-dark .reply-bubble .thinking-placeholder,
+html[dir].tera-dark .reply-bubble .status-bar,
+html[dir].tera-dark .reply-bubble .status-bar .dot,
+html[dir].tera-dark .history-more-loading,
+html[dir].tera-dark .bottom-privacy,
+html[dir].tera-dark .bottom-privacy .privacy-link,
+html[dir].tera-dark .write-file-title,
+html[dir].tera-dark .tool-stream-content__header,
+html[dir].tera-dark .tool-stream-content__text,
+html[dir].tera-dark .chat-card-reasoning,
+html[dir].tera-dark .reasoning-title,
+html[dir].tera-dark .reasoning-detail,
+html[dir].tera-dark .reasoning-step-text,
+html[dir].tera-dark .reasoning-done,
+html[dir].tera-dark .tool-call-item,
+html[dir].tera-dark .tool-call-text,
+html[dir].tera-dark .summary-bar,
+html[dir].tera-dark .summary-bar-text,
+html[dir].tera-dark .search-results-count,
+html[dir].tera-dark .search-result-title,
+html[dir].tera-dark .task-files-summary,
+html[dir].tera-dark .task-files-tab,
+html[dir].tera-dark .file-actions button,
+html[dir].tera-dark .batch-actions button,
+html[dir].tera-dark .selection-cancel-button,
+html[dir].tera-dark .audio-time,
+html[dir].tera-dark .icon-button,
+html[dir].tera-dark .control-button,
+html[dir].tera-dark .audio-rate-button,
+html[dir].tera-dark .stop-tip,
+html[dir].tera-dark .loading-container .text { color: #94a3b8 !important; }
+
+html[dir].tera-dark .summary-bar,
+html[dir].tera-dark .summary-bar:hover .summary-bar-text,
+html[dir].tera-dark .reasoning-step-title,
+html[dir].tera-dark .search-result-snippet,
+html[dir].tera-dark .file__content .sub-title { color: #cbd5e1 !important; }
+
+html[dir].tera-dark .search-result-item,
+html[dir].tera-dark .task-file-name,
+html[dir].tera-dark .select-all-control,
+html[dir].tera-dark .task-files-tab.is-active,
+html[dir].tera-dark .file__content .title,
+html[dir].tera-dark .search-result-block .disclaimer,
+html[dir].tera-dark .search-result-block .load-more,
+html[dir].tera-dark .tool-bar-btn .tool-icon,
+html[dir].tera-dark .message-actions .action-btn { color: #e5e7eb !important; }
+
+html[dir].tera-dark .search-result-block .load-more { color: #60a5fa !important; }
+html[dir].tera-dark .marked-content .common-text { color: #e5e7eb !important; }
+html[dir].tera-dark .marked-content .marked-text { color: #60a5fa !important; }
+
+html[dir].tera-dark .loading-dots .dot { background-color: #94a3b8 !important; }
+
+html[dir].tera-dark .tool-stream-content__header {
+  background: #141a24 !important;
+  border-color: #334155 !important;
+}
+html[dir].tera-dark .tool-stream-content__body {
+  background: #172131 !important;
+  border-color: #334155 !important;
+}
+html[dir].tera-dark .tool-stream-content__fade {
+  background: linear-gradient(to top, #172131 0%, rgba(23, 33, 49, 0) 100%) !important;
+}
+html[dir].tera-dark .tool-stream-content__filename-skeleton { background: #243040 !important; }
+
+html[dir].tera-dark .search-results {
+  background: #141a24 !important;
+  border-color: #334155 !important;
+}
+html[dir].tera-dark .search-result-item:hover { background: #1e293b !important; }
+
+html[dir].tera-dark .reasoning-header--clickable:hover .reasoning-title,
+html[dir].tera-dark .summary-bar:hover .summary-bar-text { color: #f8fafc !important; }
+
+html[dir].tera-dark .task-files-card { border-color: #334155 !important; }
+html[dir].tera-dark .task-files-tabs { border-top-color: #334155 !important; }
+html[dir].tera-dark .task-files-tab,
+html[dir].tera-dark .batch-actions button,
+html[dir].tera-dark .file-actions button { background: #1b2430 !important; }
+html[dir].tera-dark .task-files-tab.is-active { background: #2b3747 !important; color: #f8fafc !important; }
+html[dir].tera-dark .batch-actions button:hover,
+html[dir].tera-dark .file-actions button:hover,
+html[dir].tera-dark .arrow-container:hover,
+html[dir].tera-dark .selection-close-button:hover,
+html[dir].tera-dark .file-actions-trigger:hover,
+html[dir].tera-dark .file-actions-trigger.is-active { background-color: #1e293b !important; }
+html[dir].tera-dark .task-file-row { background: #141a24 !important; }
+html[dir].tera-dark .task-file-row.is-selected:before,
+html[dir].tera-dark .task-file-row.is-clickable:hover:before { background: #1e293b !important; }
+html[dir].tera-dark .task-file-checkbox { background: #141a24 !important; border-color: #64748b !important; }
+html[dir].tera-dark .task-file-checkbox:indeterminate { background: #60a5fa !important; border-color: #60a5fa !important; }
+html[dir].tera-dark .task-file-checkbox:indeterminate:after { background: #0b1220 !important; }
+
+html[dir].tera-dark .audio-player,
+html[dir].tera-dark .image-thumbnail { background: #172131 !important; }
+html[dir].tera-dark .icon-button:hover,
+html[dir].tera-dark .control-button:hover,
+html[dir].tera-dark .audio-rate-button:hover { background: #1e293b !important; }
+html[dir].tera-dark .play-button { color: #e5e7eb !important; }
+html[dir].tera-dark .audio-progress {
+  background: linear-gradient(to right, #60a5fa 0, #60a5fa var(--audio-progress, 0%), #334155 var(--audio-progress, 0%), #334155 100%) !important;
+}
+
+html[dir].tera-dark .essay-bubble .essay-bubble-text,
+html[dir].tera-dark .ppt-bubble .ppt-bubble-text,
+html[dir].tera-dark .essay-bubble .essay-bubble-file .file-content .file-title,
+html[dir].tera-dark .ppt-bubble .ppt-bubble-file .file-content .file-title { color: #e5e7eb !important; }
+html[dir].tera-dark .essay-bubble .essay-bubble-file,
+html[dir].tera-dark .ppt-bubble .ppt-bubble-file { background: #1e293b !important; }
+html[dir].tera-dark .essay-bubble .essay-bubble-file .file-content .file-size,
+html[dir].tera-dark .ppt-bubble .ppt-bubble-file .file-content .file-size,
+html[dir].tera-dark .essay-bubble .essay-bubble-file .progress-content .progress-text,
+html[dir].tera-dark .ppt-bubble .ppt-bubble-file .progress-content .progress-text { color: #94a3b8 !important; }
+html[dir].tera-dark .essay-bubble .el-progress-bar__outer,
+html[dir].tera-dark .ppt-bubble .el-progress-bar__outer { background: #334155 !important; }
+html[dir].tera-dark .essay-bubble .el-progress__text,
+html[dir].tera-dark .ppt-bubble .el-progress__text { color: #cbd5e1 !important; }
+
+html[dir].tera-dark .feedback { background: #1e293b !important; }
+html[dir].tera-dark .feedback-input {
+  background: #141a24 !important;
+  color: #e5e7eb !important;
+  border: 1px solid #334155 !important;
+}
+html[dir].tera-dark .feedback-input::placeholder { color: #94a3b8 !important; }
+html[dir].tera-dark .feedback .close-icon { filter: invert(1) brightness(1.6) !important; }
+html[dir].tera-dark .message-actions .action-btn:hover { background: #1e293b !important; }
+html[dir].tera-dark .message-actions .separator:before { background-color: #475569 !important; }
+html[dir].tera-dark .tool-bar-divider { background: #475569 !important; }
+html[dir].tera-dark .tool-bar-btn:hover { background: rgba(255, 255, 255, 0.08) !important; }
+
+html[dir].tera-dark .search-box {
+  background: #141a24 !important;
+  border-color: #334155 !important;
+}
+html[dir].tera-dark .search-box__input,
+html[dir].tera-dark .search-input,
+html[dir].tera-dark .agent-input textarea,
+html[dir].tera-dark .agent-input input {
+  color: #e5e7eb !important;
+  caret-color: #60a5fa !important;
+}
+html[dir].tera-dark .search-box__input::placeholder,
+html[dir].tera-dark .search-input::placeholder,
+html[dir].tera-dark .agent-input textarea::placeholder,
+html[dir].tera-dark .agent-input input::placeholder { color: #94a3b8 !important; }
+html[dir].tera-dark .agent-input { background: #141a24 !important; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35) !important; }
+html[dir].tera-dark .agent-input:before { border-color: #334155 !important; }
+html[dir].tera-dark .agent-input:focus-within:before { border-color: #60a5fa !important; }
+html[dir].tera-dark .agent-input .search-toolbar,
+html[dir].tera-dark .agent-home .search-toolbar { background-color: #141a24 !important; }
+html[dir].tera-dark .search-toolbar .toolbar-right .upload-icon-btn:hover { background-color: #1e293b !important; }
+html[dir].tera-dark .search-toolbar .toolbar-right .upload-container .upload-tip { color: #e5e7eb !important; }
+html[dir].tera-dark .search-toolbar .toolbar-right .chat-search-button.loading,
+html[dir].tera-dark .search-toolbar .toolbar-right .chat-search-button.generating { background-color: #1e293b !important; }
+html[dir].tera-dark .search-toolbar .remain-cnt { color: #94a3b8 !important; border-color: #334155 !important; }
+html[dir].tera-dark .search-box.is-expanded .search-box__word-count { color: #94a3b8 !important; }
+
+html[dir].tera-dark .file { background: #1e293b !important; }
+html[dir].tera-dark .file__content .sub-title { color: #94a3b8 !important; }
+html[dir].tera-dark .file-list-container .scroll-arrow {
+  background: linear-gradient(270deg, #141a24 0%, rgba(20, 26, 36, 0) 100%) !important;
+}
+html[dir].tera-dark .file-list-container .scroll-arrow .box { background: #1b2430 !important; }
+html[dir].tera-dark .files-container .file-list .file-item .file-item-content .file-checkbox-icon {
+  background: #141a24 !important;
+  border-color: #64748b !important;
+}
+html[dir].tera-dark .agent-upload-popover .tool-bar-popover .popover-item:hover { background: #1e293b !important; }
+html[dir].tera-dark .agent-upload-popover .tool-bar-popover .popover-item .item-span { color: #e5e7eb !important; }
+
+html[dir].tera-dark .agent-history .agent-layout .agent-wrapper::-webkit-scrollbar-thumb { background-color: #334155 !important; }
+html[dir].tera-dark .agent-history .input-area .scroll-down-layout {
+  background: linear-gradient(to top, #0b1220 0%, rgba(11, 18, 32, 0) 100%) !important;
+}
+html[dir].tera-dark .agent-history .input-area .scroll-down {
+  background-color: #1b2430 !important;
+  border-color: #334155 !important;
+  box-shadow: 0 5px 13px rgba(0, 0, 0, 0.35) !important;
+}
+html[dir].tera-dark .credit-limit-bar .bar-text { color: #93c5fd !important; }
+html[dir].tera-dark .credit-consume-text,
+html[dir].tera-dark .credit-retry-text { color: #94a3b8 !important; }
+
+/* Chat history sidebar */
+html[dir].tera-dark .chat-history-item:hover,
+html[dir].tera-dark .chat-history-item.active,
+html[dir].tera-dark .chat-history-bar .chat-list .list-item.active,
+html[dir].tera-dark .chat-history-bar .add-new-chat-container:hover,
+html[dir].tera-dark .chat-history-bar .action-container:hover,
+html[dir].tera-dark .web-chat-history-bar .toggle-container .fold-icon-bg:hover { background-color: #1e293b !important; }
+html[dir].tera-dark .chat-history-item .discription,
+html[dir].tera-dark .chat-history-item .doc-icon .doc-title,
+html[dir].tera-dark .chat-history-item .delete-icon,
+html[dir].tera-dark .chat-history-bar .group-title { color: #94a3b8 !important; }
+html[dir].tera-dark .chat-history-item .delete-icon {
+  background: linear-gradient(90deg, rgba(20, 26, 36, 0) 0%, #141a24 50%, #141a24 100%) !important;
+}
+html[dir].tera-dark .chat-history-bar .divider { border-color: #2b3747 !important; }
+html[dir].tera-dark .chat-history-bar .chat-list::-webkit-scrollbar-thumb { background-color: #334155 !important; }
+html[dir].tera-dark .chat-history-bar .add-new-chat-container .meta,
+html[dir].tera-dark .chat-history-bar .action-container .meta {
+  background: rgba(96, 165, 250, 0.15) !important;
+  color: #93c5fd !important;
+}
+
+/* Mobile-friendly chat layout */
+@media (max-width: 768px) {
+  html[dir].tera-dark .agent-history .agent-layout {
+    width: 100% !important;
+    align-items: stretch !important;
+  }
+  html[dir].tera-dark .agent-history .agent-layout .agent-wrapper {
+    width: 100% !important;
+    padding: 14px 12px 0 !important;
+  }
+  html[dir].tera-dark .agent-history .agent-layout .agent-wrapper .bubble {
+    width: 100% !important;
+    padding-top: 18px !important;
+  }
+  html[dir].tera-dark .agent-history .input-area { padding: 0 10px 30px !important; }
+  html[dir].tera-dark .agent-history .bottom-privacy { font-size: 11px !important; }
+  html[dir].tera-dark .reply-bubble { margin-bottom: 22px !important; }
+  html[dir].tera-dark .require-bubble { margin-bottom: 22px !important; max-width: 100% !important; }
+  html[dir].tera-dark .require-bubble-node { max-width: 88% !important; }
+  html[dir].tera-dark .reply-bubble .avatar-container,
+  html[dir].tera-dark .message .avatar-container { display: none !important; }
+  html[dir].tera-dark .reply-bubble .assistant-bubble { font-size: 15px !important; line-height: 1.7 !important; }
+  html[dir].tera-dark .genflow-mardown :is(h1,h2,h3,h4,h5,h6,p,ol,ul,li),
+  html[dir].tera-dark .reply-content :is(h1,h2,h3,h4,h5,h6,p,ol,ul,li) {
+    font-size: 15px !important;
+    line-height: 1.65 !important;
+  }
+  html[dir].tera-dark .genflow-mardown :is(h1,h2),
+  html[dir].tera-dark .reply-content :is(h1,h2) { font-size: 19px !important; }
+  html[dir].tera-dark .genflow-mardown :is(h3,h4),
+  html[dir].tera-dark .reply-content :is(h3,h4) { font-size: 17px !important; }
+  html[dir].tera-dark .chat .messages { padding: 28px 12px 0 !important; }
+  html[dir].tera-dark .message { padding-top: 20px !important; width: 100% !important; max-width: 100% !important; }
+  html[dir].tera-dark .agent-input { border-radius: 14px !important; }
+  html[dir].tera-dark .search-toolbar .toolbar-right .agent-continue-btn {
+    min-width: 96px !important;
+    padding: 0 12px !important;
+  }
+}
