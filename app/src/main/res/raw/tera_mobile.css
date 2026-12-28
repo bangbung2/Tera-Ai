@@ -700,3 +700,16 @@ html.tera-mobile[dir] .agent-result .html-editor-wrapper {
     top: 12vh !important;
   }
 }
+
+/* ===== Phone mode: keep chat visible; do not auto-open the web side result panel ===== */
+html.tera-phone[dir] .agent-result {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+html.tera-mobile.tera-phone[dir] .agent-history .agent-layout,
+html.tera-mobile.tera-phone[dir] .agent-history:has(.agent-result.right-side-mode) .agent-layout,
+html.tera-mobile.tera-phone[dir] .agent-history:has(.agent-result.full-screen-mode) .agent-layout {
+  visibility: visible !important;
+}

@@ -34,6 +34,7 @@
   }
 
   if (desktop) {
+    root.classList.remove('tera-phone');
     var readerOpen = null;
 
     function syncDesktop() {
@@ -81,6 +82,8 @@
   }
 
   root.classList.add('tera-mobile');
+  // Phone mode must never auto-open the web's side result panel.
+  root.classList.add('tera-phone');
   syncChat();
   try {
     if (window.__teraMobileObserver) {
