@@ -2,6 +2,7 @@ package com.terabox.ai.agent;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
@@ -55,12 +56,16 @@ import android.widget.Toast;
 
 import org.json.JSONObject;
 
+import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -87,6 +92,7 @@ public class MainActivity extends Activity {
     private static final int MENU_DARK = 3;
     private static final int MENU_RESULT = 4;
     private static final int MENU_TRACKERS = 5;
+    private static final int MENU_UPDATE = 6;
     private static final int REQ_FILE = 1001;
     private static final int REQ_WEB_PERMISSIONS = 1002;
     private static final int REQ_STORAGE = 1003;
@@ -112,6 +118,7 @@ public class MainActivity extends Activity {
     private boolean desktopMode = false;
     private boolean darkMode = false;
     private boolean blockTrackers = true;
+    private boolean updateChecking = false;
     private float menuXFrac = 1f;
     private float menuYFrac = 0f;
     private String darkModeCss;
@@ -454,6 +461,7 @@ public class MainActivity extends Activity {
         trackerItem.setCheckable(true);
         trackerItem.setChecked(blockTrackers);
         menu.add(Menu.NONE, MENU_RELOAD, 4, R.string.reload);
+        menu.add(Menu.NONE, MENU_UPDATE, 5, R.string.check_update);
         popup.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == MENU_RESULT) {
                 if (webView != null) {
@@ -482,6 +490,10 @@ public class MainActivity extends Activity {
                 reloadCurrentPage();
                 return true;
             }
+            if (item.getItemId() == MENU_UPDATE) {
+                checkForUpdates();
+                return true;
+            }
             return false;
         });
         popup.show();
@@ -497,6 +509,93 @@ public class MainActivity extends Activity {
                 .putBoolean(PREF_BLOCK_TRACKERS, blockTrackers)
                 .apply();
         toast(blockTrackers ? R.string.block_trackers_on : R.string.block_trackers_off);
+    }
+
+    private String currentVersionName() {
+        try {
+            String name = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            return name == null ? "" : name;
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private static int compareVersions(String left, String right) {
+        String[] a = left.replaceAll("[^0-9.]", "").split("\\.");
+        String[] b = right.replaceAll("[^0-9.]", "").split("\\.");
+        int count = Math.max(a.length, b.length);
+        for (int i = 0; i < count; i++) {
+            int x = 0;
+            int y = 0;
+            try {
+                if (i < a.length && !a[i].isEmpty()) x = Integer.parseInt(a[i]);
+            } catch (Exception ignored) {
+                x = 0;
+            }
+            try {
+                if (i < b.length && !b[i].isEmpty()) y = Integer.parseInt(b[i]);
+            } catch (Exception ignored) {
+                y = 0;
+            }
+            if (x != y) return x < y ? -1 : 1;
+        }
+        return 0;
+    }
+
+    private void checkForUpdates() {
+        if (updateChecking) return;
+        updateChecking = true;
+        toast(R.string.checking_update);
+        new Thread(() -> {
+            String latestTag = null;
+            String releaseUrl = "https://github.com/bangbung2/Tera-Ai/releases/latest";
+            HttpURLConnection connection = null;
+            try {
+                URL url = new URL("https://api.github.com/repos/bangbung2/Tera-Ai/releases/latest");
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(10000);
+                connection.setRequestProperty("Accept", "application/vnd.github+json");
+                connection.setRequestProperty("User-Agent", "TeraAI-Android/" + currentVersionName());
+                if (connection.getResponseCode() == HttpURLConnection.HTTP_OK) {
+                    StringBuilder builder = new StringBuilder();
+                    try (BufferedReader reader = new BufferedReader(
+                            new InputStreamReader(connection.getInputStream(), "UTF-8"))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) builder.append(line);
+                    }
+                    JSONObject json = new JSONObject(builder.toString());
+                    latestTag = json.optString("tag_name", "");
+                    String html = json.optString("html_url", "");
+                    if (!html.isEmpty()) releaseUrl = html;
+                }
+            } catch (Exception ignored) {
+                latestTag = null;
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+            final String tag = latestTag;
+            final String link = releaseUrl;
+            runOnUiThread(() -> {
+                updateChecking = false;
+                if (tag == null || tag.isEmpty()) {
+                    toast(R.string.update_check_failed);
+                    return;
+                }
+                String current = currentVersionName();
+                if (compareVersions(tag, current) <= 0) {
+                    toast(getString(R.string.up_to_date) + " (" + current + ")");
+                    return;
+                }
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle(R.string.update_available)
+                        .setMessage(getString(R.string.update_available_message, tag))
+                        .setPositiveButton(R.string.download_update,
+                                (dialog, which) -> openExternal(Uri.parse(link)))
+                        .setNegativeButton(R.string.later, null)
+                        .show();
+            });
+        }, "tera-update-check").start();
     }
 
     private void setDarkMode(boolean enabled) {
